@@ -1,0 +1,6 @@
+{
+  "name": "Box City",
+  "description": "A 16-bit mobile side-scrolling boxing beat 'em up inspired by 80s and 90s Ring King arcade classics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

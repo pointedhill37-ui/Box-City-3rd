@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>About — Box City by KIP Digital Arcade</title>
+    <meta
+      name="description"
+      content="Learn about Box City and KIP Digital Arcade—an independent retro comic-style HTML5 arcade boxing game built for mobile and desktop browsers."
+    />
+    <link rel="icon" type="image/png" href="/favicon.png?v=3" />
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+        background: #070a12;
+        color: #e2e8f0;
+        line-height: 1.65;
+      }
+      header {
+        border-bottom: 1px solid #1e293b;
+        background: #0b101d;
+        padding: 16px 20px;
+      }
+      .wrap {
+        max-width: 820px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .brand {
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        color: #fbbf24;
+        text-decoration: none;
+        font-size: 1rem;
+      }
+      .nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        font-size: 0.9rem;
+      }
+      .nav-links a {
+        color: #cbd5e1;
+        text-decoration: none;
+        font-weight: 600;
+      }
+      .nav-links a:hover,
+      .nav-links a[aria-current='page'] {
+        color: #fbbf24;
+      }
+      .play-btn {
+        background: #f59e0b;
+        color: #090d17 !important;
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-weight: 800 !important;
+      }
+      main {
+        padding: 36px 0 60px;
+      }
+      .card {
+        background: #0d1323;
+        border: 1px solid #1e293b;
+        border-radius: 14px;
+        padding: 24px;
+      }
+      h1 {
+        color: #ffffff;
+        font-size: 1.9rem;
+        margin: 0 0 12px;
+      }
+      h2 {
+        color: #fbbf24;
+        font-size: 1.2rem;
+        margin: 26px 0 10px;
+      }
+      p,
+      li {
+        color: #cbd5e1;
+      }
+      a {
+        color: #38bdf8;
+      }
+      .tip-box {
+        margin-top: 16px;
+        padding: 16px 18px;
+        border-radius: 12px;
+        background: #07150d;
+        border: 1px solid rgba(0, 214, 50, 0.45);
+      }
+      .tip-btn {
+        display: inline-block;
+        margin-top: 8px;
+        background: #00d632;
+        color: #06130a;
+        font-weight: 800;
+        text-decoration: none;
+        padding: 8px 16px;
+        border-radius: 8px;
+      }
+      footer {
+        border-top: 1px solid #1e293b;
+        padding: 24px 20px;
+        text-align: center;
+        color: #64748b;
+        font-size: 0.85rem;
+      }
+      footer a {
+        color: #94a3b8;
+        margin: 0 8px;
+        text-decoration: none;
+      }
+      footer a:hover {
+        color: #fbbf24;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <nav aria-label="Site navigation">
+          <a href="/" class="brand">BOX CITY · KIP DIGITAL ARCADE</a>
+          <div class="nav-links">
+            <a href="/" class="play-btn">Play Game</a>
+            <a href="/guide.html">Player Guide</a>
+            <a href="/about.html" aria-current="page">About</a>
+            <a href="/privacy.html">Privacy Policy</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <article class="card">
+        <h1>About Box City</h1>
+        <p>
+          <strong>Box City</strong> is an original retro comic-style boxing brawler created by
+          <strong>KIP Digital Arcade</strong>. Built from the ground up in HTML5 Canvas and
+          TypeScript, Box City blends classic side-scrolling street brawling with tactical
+          1-on-1 championship ring bouts, comic-book cutscenes, and responsive controls for phones,
+          tablets, desktops, and gamepads.
+        </p>
+
+        <h2>Built to Play Anywhere</h2>
+        <p>
+          No app store download is required—Box City runs right in your browser and can also be
+          installed directly to your phone or computer home screen as a Progressive Web App (PWA)
+          for full-screen gameplay and fast asset caching. Optional Google Sign-In lets you keep
+          your Story Mode progress, upgrades, and high scores synced across devices.
+        </p>
+
+        <h2>Support Independent Development</h2>
+        <p>
+          Box City is completely free to play. If you enjoy the game and want to support future
+          updates and new projects from KIP Digital Arcade, you can optionally leave a tip via
+          Cash App. Tips are strictly voluntary and separate from gameplay or advertising.
+        </p>
+        <div class="tip-box">
+          <div style="font-weight: 800; color: #4dff76">Cash App Tip Jar: $KipDigital</div>
+          <a
+            href="https://cash.app/$KipDigital"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="tip-btn"
+            >Tip on Cash App ($KipDigital)</a
+          >
+        </div>
+
+        <h2>Contact &amp; Feedback</h2>
+        <p>
+          Have feedback, bug reports, or privacy inquiries regarding Box City? Reach out to KIP
+          Digital Arcade at
+          <a href="mailto:wolfcamp37@gmail.com">wolfcamp37@gmail.com</a>.
+        </p>
+      </article>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <a href="/">Play Box City</a>
+        <a href="/guide.html">Player Guide</a>
+        <a href="/about.html">About</a>
+        <a href="/privacy.html">Privacy Policy</a>
+        <p style="margin-top: 10px">&copy; 2026 KIP Digital Arcade. All rights reserved.</p>
+      </div>
+    </footer>
+  </body>
+</html>

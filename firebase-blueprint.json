@@ -1,0 +1,59 @@
+{
+  "entities": {
+    "PlayerProgress": {
+      "title": "PlayerProgress",
+      "description": "Persistent player save record storing unlocked VS Mode Champions, high score, and VS Mode wins.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the player who owns this save record."
+        },
+        "unlockedChampions": {
+          "type": "array",
+          "description": "Bounded list (max 9) of unlocked Champion FighterPaletteId strings earned by clearing rounds."
+        },
+        "highScore": {
+          "type": "number",
+          "description": "Highest career score achieved across sessions."
+        },
+        "vsWins": {
+          "type": "number",
+          "description": "Total number of VS Mode bouts won."
+        },
+        "upgradeLevels": {
+          "type": "object",
+          "description": "Under Dog Story Mode upgrade levels (power, stamina, health), each an integer from 0 to 3."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the player save record was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the player save record was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "unlockedChampions",
+        "highScore",
+        "vsWins",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/players/{playerId}": {
+      "schema": {
+        "$ref": "#/entities/PlayerProgress"
+      },
+      "description": "Per-player save document keyed by Firebase Auth UID containing unlocked Champions and scores (no PII)."
+    }
+  }
+}

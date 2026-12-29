@@ -1,0 +1,165 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedPlayer() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidUnlockedChampions(champions) {
+      return champions is list
+        && champions.size() <= 9
+        && champions.hasOnly([
+          'champ_joe',
+          'champ_stone',
+          'champ_hitman',
+          'champ_pacman',
+          'champ_sugar',
+          'champ_gypsy',
+          'street_red',
+          'champ_greatest',
+          'champ_champ'
+        ])
+        && (champions.size() == 0 || champions[0] is string);
+    }
+
+    function isValidUpgradeLevels(levels) {
+      return levels is map
+        && levels.keys().hasAll(['power', 'stamina', 'health'])
+        && levels.keys().hasOnly(['power', 'stamina', 'health'])
+        && levels.power is int
+        && levels.power >= 0
+        && levels.power <= 3
+        && levels.stamina is int
+        && levels.stamina >= 0
+        && levels.stamina <= 3
+        && levels.health is int
+        && levels.health >= 0
+        && levels.health <= 3;
+    }
+
+    function isZeroUpgradeLevels(levels) {
+      return isValidUpgradeLevels(levels)
+        && levels.power == 0
+        && levels.stamina == 0
+        && levels.health == 0;
+    }
+
+    function isValidPlayerProgress(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'unlockedChampions',
+          'highScore',
+          'vsWins',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'unlockedChampions',
+          'highScore',
+          'vsWins',
+          'upgradeLevels',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidUnlockedChampions(data.unlockedChampions)
+        && data.highScore is int
+        && data.highScore >= 0
+        && data.highScore <= 99999999
+        && data.vsWins is int
+        && data.vsWins >= 0
+        && data.vsWins <= 999999
+        && (!('upgradeLevels' in data) || isValidUpgradeLevels(data.upgradeLevels))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /players/{playerId} {
+      allow get: if isVerifiedPlayer()
+        && isValidId(playerId)
+        && playerId == request.auth.uid
+        && (resource == null || existing().ownerId == request.auth.uid);
+
+      allow list: if false;
+
+      allow create: if isVerifiedPlayer()
+        && isValidId(playerId)
+        && playerId == request.auth.uid
+        && isValidPlayerProgress(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedPlayer()
+        && isValidId(playerId)
+        && playerId == request.auth.uid
+        && existing().ownerId == request.auth.uid
+        && isValidPlayerProgress(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Normal progression update
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'unlockedChampions',
+              'highScore',
+              'vsWins',
+              'upgradeLevels',
+              'updatedAt'
+            ])
+            && incoming().highScore >= existing().highScore
+            && incoming().vsWins >= existing().vsWins
+            && incoming().unlockedChampions.hasAll(existing().unlockedChampions)
+          )
+          ||
+          // Action 2: Reset Under Dog's upgrades (tape, cardio, chin) to 0
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'upgradeLevels',
+              'updatedAt'
+            ])
+            && 'upgradeLevels' in incoming()
+            && isZeroUpgradeLevels(incoming().upgradeLevels)
+          )
+          ||
+          // Action 3: Reset full Story Mode progress (upgrades + completed gyms)
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'unlockedChampions',
+              'upgradeLevels',
+              'updatedAt'
+            ])
+            && incoming().unlockedChampions.size() == 0
+            && 'upgradeLevels' in incoming()
+            && isZeroUpgradeLevels(incoming().upgradeLevels)
+          )
+        );
+
+      allow delete: if false;
+    }
+  }
+}

@@ -1,0 +1,238 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 8622 >>
+stream
+0.060 0.090 0.160 rg 0.00 706.00 612.00 86.00 re f
+0.960 0.760 0.140 rg 0.00 706.00 612.00 4.00 re f
+BT /F2 20.0 Tf 0.960 0.760 0.140 rg 1 0 0 1 36.00 756.00 Tm (BOX CITY: UNDER DOG) Tj ET
+BT /F2 12.0 Tf 1.000 1.000 1.000 rg 1 0 0 1 36.00 734.00 Tm (Official Champion Weakness Chain & Combat Balance Guide) Tj ET
+BT /F1 8.5 Tf 0.750 0.820 0.920 rg 1 0 0 1 36.00 719.00 Tm (Mega Man-Style Boss Weakness Loop  |  Rookie / Contender / Champion Tuning) Tj ET
+0.900 0.960 1.000 rg 0.550 0.780 0.940 RG 36.00 626.00 540.00 66.00 re B
+BT /F2 10.5 Tf 0.040 0.450 0.720 rg 1 0 0 1 48.00 674.00 Tm (HOW BOSS WEAKNESSES WORK) Tj ET
+BT /F1 8.8 Tf 0.200 0.250 0.330 rg 1 0 0 1 48.00 658.00 Tm (- 100% Defense Bypass: Pierces slips, Foot Shuffle, slide-backs, and Smoke's 3-hit special. Big G has NO super weakness!) Tj ET
+BT /F1 8.8 Tf 0.200 0.250 0.330 rg 1 0 0 1 48.00 645.00 Tm (- 1.8x Bonus Damage + Heavy Stagger: Deals 1.8x full damage, staggers the boss upright for 0.72s, and triggers WEAKNESS!!) Tj ET
+BT /F1 8.8 Tf 0.200 0.250 0.330 rg 1 0 0 1 48.00 632.00 Tm (- Clean Timing vs. Smoke: Under Dog's Right Cross is NOT a weakness bypass, but hits Smoke for 1.5x power when timed clean!) Tj ET
+BT /F2 11.5 Tf 0.060 0.090 0.160 rg 1 0 0 1 36.00 602.00 Tm (1. OPEN 7-CHAMPION WEAKNESS CHAIN \(LEVELS 1-7\)) Tj ET
+BT /F3 8.6 Tf 0.420 0.480 0.560 rg 1 0 0 1 36.00 589.00 Tm (Defeat any open Champion to unlock their Super Punch, then counter the next Champion in the chain:) Tj ET
+0.060 0.090 0.160 rg 36.00 557.00 540.00 24.00 re f
+BT /F2 8.6 Tf 0.960 0.760 0.140 rg 1 0 0 1 48.00 566.00 Tm (BIG G \(2x UPPERCUT\)  ->  STONE HANDS  ->  SMOKE  ->  HITMAN  ->  POP-MAN  ->  SWEET SCIENCE  ->  GYPSY KING) Tj ET
+0.150 0.210 0.310 rg 36.00 526.00 540.00 20.00 re f
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 1 0 0 1 41.00 533.00 Tm (RND) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 1 0 0 1 79.00 533.00 Tm (CHAMPION) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 1 0 0 1 163.00 533.00 Tm (WEAKNESS PUNCH) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 1 0 0 1 271.00 533.00 Tm (UNLOCKED FROM) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 1 0 0 1 365.00 533.00 Tm (WHY IT COUNTERS THEM) Tj ET
+0.50 w 1.000 1.000 1.000 rg 0.820 0.860 0.920 RG 36.00 502.00 540.00 24.00 re B
+BT /F2 8.5 Tf 0.420 0.480 0.560 rg 1 0 0 1 41.00 511.00 Tm (R1) Tj ET
+BT /F2 8.5 Tf 0.060 0.090 0.160 rg 1 0 0 1 79.00 511.00 Tm (SMOKE) Tj ET
+BT /F2 8.5 Tf 0.040 0.450 0.720 rg 1 0 0 1 163.00 511.00 Tm (STONE COMBO) Tj ET
+BT /F1 8.3 Tf 0.200 0.250 0.330 rg 1 0 0 1 271.00 511.00 Tm (Stone Hands \(L2\)) Tj ET
+BT /F1 8.1 Tf 0.200 0.250 0.330 rg 1 0 0 1 365.00 511.00 Tm (Sliding fiery uppercut catches low bob-and-weave & 3-hit) Tj ET
+0.50 w 0.930 0.950 0.980 rg 0.820 0.860 0.920 RG 36.00 478.00 540.00 24.00 re B
+BT /F2 8.5 Tf 0.420 0.480 0.560 rg 1 0 0 1 41.00 487.00 Tm (R2) Tj ET
+BT /F2 8.5 Tf 0.060 0.090 0.160 rg 1 0 0 1 79.00 487.00 Tm (STONE HANDS) Tj ET
+BT /F2 8.5 Tf 0.040 0.450 0.720 rg 1 0 0 1 163.00 487.00 Tm (BIG G SLAM) Tj ET
+BT /F1 8.3 Tf 0.200 0.250 0.330 rg 1 0 0 1 271.00 487.00 Tm (Big G \(L7\)) Tj ET
+BT /F1 8.1 Tf 0.200 0.250 0.330 rg 1 0 0 1 365.00 487.00 Tm (Heavy overhead club smashes straight through his stone shell) Tj ET
+0.50 w 1.000 1.000 1.000 rg 0.820 0.860 0.920 RG 36.00 454.00 540.00 24.00 re B
+BT /F2 8.5 Tf 0.420 0.480 0.560 rg 1 0 0 1 41.00 463.00 Tm (R3) Tj ET
+BT /F2 8.5 Tf 0.060 0.090 0.160 rg 1 0 0 1 79.00 463.00 Tm (HIT-MAN) Tj ET
+BT /F2 8.5 Tf 0.040 0.450 0.720 rg 1 0 0 1 163.00 463.00 Tm (SMOKE 3-HIT) Tj ET
+BT /F1 8.3 Tf 0.200 0.250 0.330 rg 1 0 0 1 271.00 463.00 Tm (Smoke \(R1\)) Tj ET
+BT /F1 8.1 Tf 0.200 0.250 0.330 rg 1 0 0 1 365.00 463.00 Tm (Low ducking hooks get under sniper jabs & slips) Tj ET
+0.50 w 0.930 0.950 0.980 rg 0.820 0.860 0.920 RG 36.00 430.00 540.00 24.00 re B
+BT /F2 8.5 Tf 0.420 0.480 0.560 rg 1 0 0 1 41.00 439.00 Tm (R4) Tj ET
+BT /F2 8.5 Tf 0.060 0.090 0.160 rg 1 0 0 1 79.00 439.00 Tm (POP-MAN) Tj ET
+BT /F2 8.5 Tf 0.040 0.450 0.720 rg 1 0 0 1 163.00 439.00 Tm (HITMAN RIP) Tj ET
+BT /F1 8.3 Tf 0.200 0.250 0.330 rg 1 0 0 1 271.00 439.00 Tm (Hit-Man \(R3\)) Tj ET
+BT /F1 8.1 Tf 0.200 0.250 0.330 rg 1 0 0 1 365.00 439.00 Tm (Explosive blazing shot snipes his outside rush) Tj ET
+0.50 w 1.000 1.000 1.000 rg 0.820 0.860 0.920 RG 36.00 406.00 540.00 24.00 re B
+BT /F2 8.5 Tf 0.420 0.480 0.560 rg 1 0 0 1 41.00 415.00 Tm (R5) Tj ET
+BT /F2 8.5 Tf 0.060 0.090 0.160 rg 1 0 0 1 79.00 415.00 Tm (SWEET SCIENCE) Tj ET
+BT /F2 8.5 Tf 0.040 0.450 0.720 rg 1 0 0 1 163.00 415.00 Tm (PUNCH POP) Tj ET
+BT /F1 8.3 Tf 0.200 0.250 0.330 rg 1 0 0 1 271.00 415.00 Tm (Pop-Man \(R4\)) Tj ET
+BT /F1 8.1 Tf 0.200 0.250 0.330 rg 1 0 0 1 365.00 415.00 Tm (Rapid 4-hit flurry overwhelms single-slip timing) Tj ET
+0.50 w 0.930 0.950 0.980 rg 0.820 0.860 0.920 RG 36.00 382.00 540.00 24.00 re B
+BT /F2 8.5 Tf 0.420 0.480 0.560 rg 1 0 0 1 41.00 391.00 Tm (R6) Tj ET
+BT /F2 8.5 Tf 0.060 0.090 0.160 rg 1 0 0 1 79.00 391.00 Tm (GYPSY KING) Tj ET
+BT /F2 8.5 Tf 0.040 0.450 0.720 rg 1 0 0 1 163.00 391.00 Tm (SWEET CROSS) Tj ET
+BT /F1 8.3 Tf 0.200 0.250 0.330 rg 1 0 0 1 271.00 391.00 Tm (Sweet Science \(R5\)) Tj ET
+BT /F1 8.1 Tf 0.200 0.250 0.330 rg 1 0 0 1 365.00 391.00 Tm (Lightning 3-fist burst catches his slide-back) Tj ET
+0.50 w 1.000 1.000 1.000 rg 0.820 0.860 0.920 RG 36.00 358.00 540.00 24.00 re B
+BT /F2 8.5 Tf 0.420 0.480 0.560 rg 1 0 0 1 41.00 367.00 Tm (R7) Tj ET
+BT /F2 8.5 Tf 0.060 0.090 0.160 rg 1 0 0 1 79.00 367.00 Tm (BIG G) Tj ET
+BT /F2 8.5 Tf 0.040 0.450 0.720 rg 1 0 0 1 163.00 367.00 Tm (NONE - 2x UPPERCUT) Tj ET
+BT /F1 8.3 Tf 0.200 0.250 0.330 rg 1 0 0 1 271.00 367.00 Tm (No Super Weakness) Tj ET
+BT /F1 8.1 Tf 0.200 0.250 0.330 rg 1 0 0 1 365.00 367.00 Tm (Iron Guard blocks ALL Supers - break with 2 Uppercuts!) Tj ET
+BT /F2 11.5 Tf 0.060 0.090 0.160 rg 1 0 0 1 36.00 340.00 Tm (2. LOCKED ENDGAME LEGENDS \(LEVELS 8-9\)) Tj ET
+BT /F3 8.6 Tf 0.420 0.480 0.560 rg 1 0 0 1 36.00 327.00 Tm (Unlocked after conquering Levels 1-7. Both remain locked until you earn your way to the championship tier:) Tj ET
+0.450 0.280 0.040 rg 36.00 298.00 540.00 20.00 re f
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 1 0 0 1 41.00 305.00 Tm (RND) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 1 0 0 1 79.00 305.00 Tm (CHAMPION) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 1 0 0 1 163.00 305.00 Tm (WEAKNESS PUNCH) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 1 0 0 1 271.00 305.00 Tm (UNLOCKED FROM) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 1 0 0 1 365.00 305.00 Tm (WHY IT COUNTERS THEM) Tj ET
+0.60 w 1.000 0.960 0.880 rg 0.880 0.780 0.560 RG 36.00 272.00 540.00 26.00 re B
+BT /F2 8.5 Tf 0.550 0.320 0.020 rg 1 0 0 1 41.00 282.00 Tm (R8) Tj ET
+BT /F2 8.5 Tf 0.060 0.090 0.160 rg 1 0 0 1 79.00 282.00 Tm (THE GREATEST) Tj ET
+BT /F2 8.5 Tf 0.760 0.140 0.140 rg 1 0 0 1 163.00 282.00 Tm (SMOKE 3-HIT) Tj ET
+BT /F1 8.3 Tf 0.200 0.250 0.330 rg 1 0 0 1 271.00 282.00 Tm (Smoke \(R1\)) Tj ET
+BT /F1 8.1 Tf 0.200 0.250 0.330 rg 1 0 0 1 365.00 282.00 Tm (Frazier vs. Ali homage: shuts down Foot Shuffle) Tj ET
+0.60 w 1.000 0.980 0.930 rg 0.880 0.780 0.560 RG 36.00 246.00 540.00 26.00 re B
+BT /F2 8.5 Tf 0.550 0.320 0.020 rg 1 0 0 1 41.00 256.00 Tm (R9) Tj ET
+BT /F2 8.5 Tf 0.060 0.090 0.160 rg 1 0 0 1 79.00 256.00 Tm (THE CHAMP) Tj ET
+BT /F2 8.5 Tf 0.760 0.140 0.140 rg 1 0 0 1 163.00 256.00 Tm (BEE STING) Tj ET
+BT /F1 8.3 Tf 0.200 0.250 0.330 rg 1 0 0 1 271.00 256.00 Tm (The Greatest \(R8\)) Tj ET
+BT /F1 8.1 Tf 0.200 0.250 0.330 rg 1 0 0 1 365.00 256.00 Tm (5-hit blazing flurry cracks his iron chin & 1.5x def) Tj ET
+0.910 0.980 0.930 rg 0.550 0.820 0.650 RG 36.00 134.00 540.00 92.00 re B
+BT /F2 10.5 Tf 0.080 0.500 0.260 rg 1 0 0 1 48.00 208.00 Tm (RECOMMENDED FIRST-RUN ORDER) Tj ET
+BT /F1 8.5 Tf 0.200 0.250 0.330 rg 1 0 0 1 48.00 191.00 Tm (1. Start with BIG G \(L7\): break his Iron Guard with 2 Uppercuts \(no super weakness!\) -> unlock BIG G SLAM.) Tj ET
+BT /F1 8.6 Tf 0.200 0.250 0.330 rg 1 0 0 1 48.00 177.00 Tm (2. Use BIG G SLAM -> STONE HANDS \(L2\) -> STONE COMBO -> SMOKE \(L1\) -> SMOKE 3-HIT -> HIT-MAN \(L3\).) Tj ET
+BT /F1 8.6 Tf 0.200 0.250 0.330 rg 1 0 0 1 48.00 163.00 Tm (3. Use HITMAN RIP -> POP-MAN \(L4\) -> PUNCH POP -> SWEET SCIENCE \(L5\) -> SWEET CROSS -> GYPSY KING \(L6\).) Tj ET
+BT /F1 8.6 Tf 0.200 0.250 0.330 rg 1 0 0 1 48.00 149.00 Tm (4. Enter Endgame: SMOKE 3-HIT shuts down THE GREATEST \(L8\), then BEE STING defeats THE CHAMP \(L9\)!) Tj ET
+0.70 w 0.820 0.860 0.920 RG 36.00 36.00 m 576.00 36.00 l S
+BT /F1 8.0 Tf 0.420 0.480 0.560 rg 1 0 0 1 36.00 22.00 Tm (Box City: Under Dog  |  Official Weakness & Combat Balance Guide) Tj ET
+BT /F2 8.0 Tf 0.420 0.480 0.560 rg 1 0 0 1 534.00 22.00 Tm (Page 1 of 2) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 9884 >>
+stream
+0.060 0.090 0.160 rg 0.00 724.00 612.00 68.00 re f
+0.960 0.760 0.140 rg 0.00 724.00 612.00 4.00 re f
+BT /F2 16.0 Tf 0.960 0.760 0.140 rg 1 0 0 1 36.00 762.00 Tm (SMOKE REWORK & DIFFICULTY LADDER TUNING) Tj ET
+BT /F1 9.0 Tf 0.820 0.880 0.960 rg 1 0 0 1 36.00 743.00 Tm (Aggressive Step-In Pressure, Untouchable 3-Hit Special & Defense Scaling Across Rookie / Contender / Champion) Tj ET
+BT /F2 11.5 Tf 0.060 0.090 0.160 rg 1 0 0 1 36.00 700.00 Tm (3. SMOKE \(ROUND 1\) REBALANCE - ALL DIFFICULTIES) Tj ET
+0.90 w 0.960 0.970 0.990 rg 0.820 0.860 0.920 RG 36.00 546.00 540.00 144.00 re B
+BT /F2 8.4 Tf 0.060 0.090 0.160 rg 1 0 0 1 46.00 675.00 Tm (- Marches In Without Slipping:) Tj ET
+BT /F1 8.0 Tf 0.200 0.250 0.330 rg 1 0 0 1 182.00 675.00 Tm (Smoke comes straight forward aggressively instead of circling wide. While) Tj ET
+BT /F1 8.0 Tf 0.200 0.250 0.330 rg 1 0 0 1 182.00 665.00 Tm (stepping in, his slip rate drops sharply \(4%/8%/14%\), creating classic counter windows.) Tj ET
+BT /F2 8.4 Tf 0.060 0.090 0.160 rg 1 0 0 1 46.00 653.00 Tm (- Heavy Clean Right Cross:) Tj ET
+BT /F1 8.0 Tf 0.200 0.250 0.330 rg 1 0 0 1 182.00 653.00 Tm (Under Dog's Right Cross is NOT a weakness bypass \(respects guard & 3-hit\),) Tj ET
+BT /F1 8.0 Tf 0.200 0.250 0.330 rg 1 0 0 1 182.00 643.00 Tm (but landing it cleanly as Smoke steps in deals 1.5x heavy power damage!) Tj ET
+BT /F2 8.4 Tf 0.060 0.090 0.160 rg 1 0 0 1 46.00 631.00 Tm (- ONLY 3-Hit Is Untouchable:) Tj ET
+BT /F1 8.0 Tf 0.200 0.250 0.330 rg 1 0 0 1 182.00 631.00 Tm (Smoke CANNOT be hit during his SMOKE 3-HIT! special \(except by Stone Combo\).) Tj ET
+BT /F1 8.0 Tf 0.200 0.250 0.330 rg 1 0 0 1 182.00 621.00 Tm (His other 2-hit ducking punch and all normal shots CAN be hit cleanly.) Tj ET
+BT /F2 8.4 Tf 0.060 0.090 0.160 rg 1 0 0 1 46.00 609.00 Tm (- Mostly Normal Boxing Shots:) Tj ET
+BT /F1 8.0 Tf 0.200 0.250 0.330 rg 1 0 0 1 182.00 609.00 Tm (Smoke throws crisp jabs, normal 1-2s, single crosses & his hittable 2-hit) Tj ET
+BT /F1 8.0 Tf 0.200 0.250 0.330 rg 1 0 0 1 182.00 599.00 Tm (ducking punch most of the time, saving SMOKE 3-HIT! for burst moments.) Tj ET
+BT /F2 8.4 Tf 0.060 0.090 0.160 rg 1 0 0 1 46.00 587.00 Tm (- Tough Champion Pressure:) Tj ET
+BT /F1 8.0 Tf 0.200 0.250 0.330 rg 1 0 0 1 182.00 587.00 Tm (When set in the pocket, Smoke remains dangerous with strong guard, crisp) Tj ET
+BT /F1 8.0 Tf 0.200 0.250 0.330 rg 1 0 0 1 182.00 577.00 Tm (counters, and solid recovery rhythm scaling Rookie -> Contender -> Champion.) Tj ET
+BT /F2 8.4 Tf 0.060 0.090 0.160 rg 1 0 0 1 46.00 565.00 Tm (- Fixed Per-Frame Slip Spam:) Tj ET
+BT /F1 8.0 Tf 0.200 0.250 0.330 rg 1 0 0 1 182.00 565.00 Tm (Smoke's reactive slip/guard checks are dt-scaled to true per-punch rates so) Tj ET
+BT /F1 8.0 Tf 0.200 0.250 0.330 rg 1 0 0 1 182.00 555.00 Tm (timing punches stepping in actually connects reliably on all modes.) Tj ET
+BT /F2 11.5 Tf 0.060 0.090 0.160 rg 1 0 0 1 36.00 526.00 Tm (4. CHAMPION DEFENSE SCALING: ROOKIE -> CONTENDER -> CHAMPION) Tj ET
+BT /F3 8.5 Tf 0.420 0.480 0.560 rg 1 0 0 1 36.00 513.00 Tm (Every Champion ramps up cleanly across all three difficulty modes \(all defenses bypassed 100% by their Weakness Punch\):) Tj ET
+0.150 0.210 0.310 rg 36.00 484.00 540.00 20.00 re f
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 1 0 0 1 41.00 491.00 Tm (CHAMPION) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 1 0 0 1 139.00 491.00 Tm (ROOKIE) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 1 0 0 1 245.00 491.00 Tm (CONTENDER) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 1 0 0 1 349.00 491.00 Tm (CHAMPION) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 1 0 0 1 461.00 491.00 Tm (KEY NOTE) Tj ET
+0.50 w 0.910 0.980 0.930 rg 0.820 0.860 0.920 RG 36.00 462.00 540.00 22.00 re B
+BT /F2 8.2 Tf 0.060 0.090 0.160 rg 1 0 0 1 41.00 470.00 Tm (Smoke \(R1\)) Tj ET
+BT /F1 8.0 Tf 0.080 0.500 0.260 rg 1 0 0 1 139.00 470.00 Tm (In: 4% | Set: 14%) Tj ET
+BT /F1 8.0 Tf 0.040 0.450 0.720 rg 1 0 0 1 245.00 470.00 Tm (In: 8% | Set: 28%) Tj ET
+BT /F1 8.0 Tf 0.760 0.140 0.140 rg 1 0 0 1 349.00 470.00 Tm (In: 14% | Set: 42%) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 1 0 0 1 461.00 470.00 Tm (Clean Right Cross = 1.5x) Tj ET
+0.50 w 0.930 0.950 0.980 rg 0.820 0.860 0.920 RG 36.00 440.00 540.00 22.00 re B
+BT /F2 8.2 Tf 0.060 0.090 0.160 rg 1 0 0 1 41.00 448.00 Tm (Stone Hands \(R2\)) Tj ET
+BT /F1 8.0 Tf 0.080 0.500 0.260 rg 1 0 0 1 139.00 448.00 Tm (Slip 32% | Grd 64%) Tj ET
+BT /F1 8.0 Tf 0.040 0.450 0.720 rg 1 0 0 1 245.00 448.00 Tm (Slip 62% | Grd 86%) Tj ET
+BT /F1 8.0 Tf 0.760 0.140 0.140 rg 1 0 0 1 349.00 448.00 Tm (Slip 80% | Grd 96%) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 1 0 0 1 461.00 448.00 Tm (Tight inside guard shell) Tj ET
+0.50 w 1.000 1.000 1.000 rg 0.820 0.860 0.920 RG 36.00 418.00 540.00 22.00 re B
+BT /F2 8.2 Tf 0.060 0.090 0.160 rg 1 0 0 1 41.00 426.00 Tm (Hit-Man \(R3\)) Tj ET
+BT /F1 8.0 Tf 0.080 0.500 0.260 rg 1 0 0 1 139.00 426.00 Tm (Slip 28% | Grd 56%) Tj ET
+BT /F1 8.0 Tf 0.040 0.450 0.720 rg 1 0 0 1 245.00 426.00 Tm (Slip 52% | Grd 82%) Tj ET
+BT /F1 8.0 Tf 0.760 0.140 0.140 rg 1 0 0 1 349.00 426.00 Tm (Slip 68% | Grd 94%) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 1 0 0 1 461.00 426.00 Tm (1% block chip + heal slip) Tj ET
+0.50 w 0.930 0.950 0.980 rg 0.820 0.860 0.920 RG 36.00 396.00 540.00 22.00 re B
+BT /F2 8.2 Tf 0.060 0.090 0.160 rg 1 0 0 1 41.00 404.00 Tm (Pop-Man \(R4\)) Tj ET
+BT /F1 8.0 Tf 0.080 0.500 0.260 rg 1 0 0 1 139.00 404.00 Tm (Slip 40% | Grd 52%) Tj ET
+BT /F1 8.0 Tf 0.040 0.450 0.720 rg 1 0 0 1 245.00 404.00 Tm (Slip 72% | Grd 78%) Tj ET
+BT /F1 8.0 Tf 0.760 0.140 0.140 rg 1 0 0 1 349.00 404.00 Tm (Slip 88% | Grd 92%) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 1 0 0 1 461.00 404.00 Tm (Fast outside-in darting) Tj ET
+0.50 w 1.000 1.000 1.000 rg 0.820 0.860 0.920 RG 36.00 374.00 540.00 22.00 re B
+BT /F2 8.2 Tf 0.060 0.090 0.160 rg 1 0 0 1 41.00 382.00 Tm (Sweet Science \(R5\)) Tj ET
+BT /F1 8.0 Tf 0.080 0.500 0.260 rg 1 0 0 1 139.00 382.00 Tm (Slip 42% | Grd 52%) Tj ET
+BT /F1 8.0 Tf 0.040 0.450 0.720 rg 1 0 0 1 245.00 382.00 Tm (Slip 74% | Grd 76%) Tj ET
+BT /F1 8.0 Tf 0.760 0.140 0.140 rg 1 0 0 1 349.00 382.00 Tm (Slip 90% | Grd 90%) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 1 0 0 1 461.00 382.00 Tm (4-step slip into flurries) Tj ET
+0.50 w 0.930 0.950 0.980 rg 0.820 0.860 0.920 RG 36.00 352.00 540.00 22.00 re B
+BT /F2 8.2 Tf 0.060 0.090 0.160 rg 1 0 0 1 41.00 360.00 Tm (Gypsy King \(R6\)) Tj ET
+BT /F1 8.0 Tf 0.080 0.500 0.260 rg 1 0 0 1 139.00 360.00 Tm (Slip 44% | Grd 58%) Tj ET
+BT /F1 8.0 Tf 0.040 0.450 0.720 rg 1 0 0 1 245.00 360.00 Tm (Slip 74% | Grd 84%) Tj ET
+BT /F1 8.0 Tf 0.760 0.140 0.140 rg 1 0 0 1 349.00 360.00 Tm (Slip 90% | Grd 95%) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 1 0 0 1 461.00 360.00 Tm (Long slide-back counter) Tj ET
+0.50 w 1.000 1.000 1.000 rg 0.820 0.860 0.920 RG 36.00 330.00 540.00 22.00 re B
+BT /F2 8.2 Tf 0.060 0.090 0.160 rg 1 0 0 1 41.00 338.00 Tm (Big G \(R7\)) Tj ET
+BT /F1 8.0 Tf 0.080 0.500 0.260 rg 1 0 0 1 139.00 338.00 Tm (Iron Guard \(78%\)) Tj ET
+BT /F1 8.0 Tf 0.040 0.450 0.720 rg 1 0 0 1 245.00 338.00 Tm (Iron Guard \(88%\)) Tj ET
+BT /F1 8.0 Tf 0.760 0.140 0.140 rg 1 0 0 1 349.00 338.00 Tm (Iron Guard \(95%\)) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 1 0 0 1 461.00 338.00 Tm (2x Uppercut ONLY - No Super) Tj ET
+0.50 w 0.930 0.950 0.980 rg 0.820 0.860 0.920 RG 36.00 308.00 540.00 22.00 re B
+BT /F2 8.2 Tf 0.060 0.090 0.160 rg 1 0 0 1 41.00 316.00 Tm (The Greatest \(R8\)) Tj ET
+BT /F1 8.0 Tf 0.080 0.500 0.260 rg 1 0 0 1 139.00 316.00 Tm (Shuffle 48% / 56%) Tj ET
+BT /F1 8.0 Tf 0.040 0.450 0.720 rg 1 0 0 1 245.00 316.00 Tm (Shuffle 76% / 82%) Tj ET
+BT /F1 8.0 Tf 0.760 0.140 0.140 rg 1 0 0 1 349.00 316.00 Tm (Shuffle 90% / 94%) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 1 0 0 1 461.00 316.00 Tm (Locked Legend \(Smoke 3-Hit\)) Tj ET
+0.50 w 1.000 1.000 1.000 rg 0.820 0.860 0.920 RG 36.00 286.00 540.00 22.00 re B
+BT /F2 8.2 Tf 0.060 0.090 0.160 rg 1 0 0 1 41.00 294.00 Tm (The Champ \(R9\)) Tj ET
+BT /F1 8.0 Tf 0.080 0.500 0.260 rg 1 0 0 1 139.00 294.00 Tm (Slip 50% | Grd 62%) Tj ET
+BT /F1 8.0 Tf 0.040 0.450 0.720 rg 1 0 0 1 245.00 294.00 Tm (Slip 74% | Grd 84%) Tj ET
+BT /F1 8.0 Tf 0.760 0.140 0.140 rg 1 0 0 1 349.00 294.00 Tm (Slip 88% | Grd 94%) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 1 0 0 1 461.00 294.00 Tm (Locked Legend \(Bee Sting\)) Tj ET
+BT /F2 11.5 Tf 0.060 0.090 0.160 rg 1 0 0 1 36.00 268.00 Tm (5. FIGHT TIPS & RECENT GAME UPDATES) Tj ET
+0.90 w 1.000 0.960 0.880 rg 0.880 0.780 0.560 RG 36.00 132.00 540.00 126.00 re B
+BT /F1 8.3 Tf 0.200 0.250 0.330 rg 1 0 0 1 46.00 241.00 Tm (- Toggle Super Punches Anytime: Cycle your unlocked Champion Super Punches in-fight to match each boss's weakness.) Tj ET
+BT /F1 8.3 Tf 0.200 0.250 0.330 rg 1 0 0 1 46.00 223.00 Tm (- Time Smoke Stepping In: Wait for Smoke to march forward, then step in with Under Dog's Right Cross for 1.5x heavy power!) Tj ET
+BT /F1 8.3 Tf 0.200 0.250 0.330 rg 1 0 0 1 46.00 205.00 Tm (- Respect SMOKE 3-HIT!: Block or dodge his untouchable 3-hit special, then counter right when he finishes or during his 2-hit!) Tj ET
+BT /F1 8.3 Tf 0.200 0.250 0.330 rg 1 0 0 1 46.00 187.00 Tm (- Hand-Wrap Tape Pickups: Smashing crates can sparingly drop hand-wrap tape \(max 1/round\) that refills 100% stamina.) Tj ET
+BT /F1 8.3 Tf 0.200 0.250 0.330 rg 1 0 0 1 46.00 169.00 Tm (- Big G's Backyard Ring \(Stage 7\): Custom cheering crowds on both sides, red-and-white cooler, and strict ring boundaries.) Tj ET
+BT /F1 8.3 Tf 0.200 0.250 0.330 rg 1 0 0 1 46.00 151.00 Tm (- Unlocked Super Punch Combos: Pop-Man's Punch Pop \(fiery multi-fist\) & Sweet Science's Sweet Cross added to Under Dog.) Tj ET
+0.70 w 0.820 0.860 0.920 RG 36.00 36.00 m 576.00 36.00 l S
+BT /F1 8.0 Tf 0.420 0.480 0.560 rg 1 0 0 1 36.00 22.00 Tm (Box City: Under Dog  |  Official Weakness & Combat Balance Guide) Tj ET
+BT /F2 8.0 Tf 0.420 0.480 0.560 rg 1 0 0 1 534.00 22.00 Tm (Page 2 of 2) Tj ET
+endstream
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000127 00000 n 
+0000000197 00000 n 
+0000000272 00000 n 
+0000000350 00000 n 
+0000000496 00000 n 
+0000009169 00000 n 
+0000009315 00000 n 
+trailer
+<< /Size 10 /Root 1 0 R >>
+startxref
+19250
+%%EOF

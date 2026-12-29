@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Player Guide &amp; Fighter Roster — Box City Arcade Boxing</title>
+    <meta
+      name="description"
+      content="Complete Box City player guide: story mode walkthrough, all 9 district gyms and champions, boxing controls, Super Punches, Cornerman upgrades, and Versus Mode tips."
+    />
+    <link rel="icon" type="image/png" href="/favicon.png?v=3" />
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+        background: #070a12;
+        color: #e2e8f0;
+        line-height: 1.65;
+      }
+      header {
+        border-bottom: 1px solid #1e293b;
+        background: #0b101d;
+        padding: 16px 20px;
+      }
+      .wrap {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .brand {
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        color: #fbbf24;
+        text-decoration: none;
+        font-size: 1rem;
+      }
+      .nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        font-size: 0.9rem;
+      }
+      .nav-links a {
+        color: #cbd5e1;
+        text-decoration: none;
+        font-weight: 600;
+      }
+      .nav-links a:hover,
+      .nav-links a[aria-current='page'] {
+        color: #fbbf24;
+      }
+      .play-btn {
+        background: #f59e0b;
+        color: #090d17 !important;
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-weight: 800 !important;
+      }
+      main {
+        padding: 36px 0 60px;
+        display: grid;
+        gap: 24px;
+      }
+      .card {
+        background: #0d1323;
+        border: 1px solid #1e293b;
+        border-radius: 14px;
+        padding: 24px;
+      }
+      h1 {
+        color: #ffffff;
+        font-size: 1.95rem;
+        margin: 0 0 10px;
+      }
+      h2 {
+        color: #fbbf24;
+        font-size: 1.25rem;
+        margin: 0 0 12px;
+      }
+      h3 {
+        color: #f8fafc;
+        font-size: 1rem;
+        margin: 0 0 4px;
+      }
+      p,
+      li {
+        color: #cbd5e1;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 14px;
+        margin-top: 12px;
+      }
+      .gym {
+        background: #090d18;
+        border: 1px solid #1e293b;
+        border-radius: 10px;
+        padding: 14px;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #fbbf24;
+        letter-spacing: 0.05em;
+        margin-bottom: 4px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 8px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 10px 12px;
+        border-bottom: 1px solid #1e293b;
+        font-size: 0.92rem;
+      }
+      th {
+        color: #fbbf24;
+        font-weight: 700;
+      }
+      footer {
+        border-top: 1px solid #1e293b;
+        padding: 24px 20px;
+        text-align: center;
+        color: #64748b;
+        font-size: 0.85rem;
+      }
+      footer a {
+        color: #94a3b8;
+        margin: 0 8px;
+        text-decoration: none;
+      }
+      footer a:hover {
+        color: #fbbf24;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <nav aria-label="Site navigation">
+          <a href="/" class="brand">BOX CITY · KIP DIGITAL ARCADE</a>
+          <div class="nav-links">
+            <a href="/" class="play-btn">Play Game</a>
+            <a href="/guide.html" aria-current="page">Player Guide</a>
+            <a href="/about.html">About</a>
+            <a href="/privacy.html">Privacy Policy</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="card">
+        <h1>Box City — Official Player Guide</h1>
+        <p>
+          Step into the taped hands of <strong>Under Dog</strong>, a street-tested veteran fighter
+          out to bring discipline, respect, and honor back to Box City. Fight your way through
+          nine distinct city districts—from Southside alleys and dockside blocks to the Midway
+          Carnival, Louisville Coliseum, and a high-rise NYC rooftop—then test your timing in
+          head-to-head <strong>Versus Mode</strong> against every champion and street sub-boss.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>Boxing Controls (Touch, Keyboard &amp; Gamepad)</h2>
+        <p>
+          Box City supports on-screen touch fightstick controls in both portrait and full-screen
+          landscape mode, full desktop keyboards, and Bluetooth/USB controllers.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Move</th>
+              <th>Keyboard</th>
+              <th>Gamepad</th>
+              <th>Tactical Use</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Move / Footwork</strong></td>
+              <td>WASD or Arrow Keys</td>
+              <td>Left Stick / D-Pad</td>
+              <td>Control ring spacing, dodge lane hazards, and line up counters.</td>
+            </tr>
+            <tr>
+              <td><strong>Jab (Light)</strong></td>
+              <td>J or Z</td>
+              <td>A / Cross</td>
+              <td>Fast 1-2 starter that interrupts rival windups and builds rhythm.</td>
+            </tr>
+            <tr>
+              <td><strong>Uppercut</strong></td>
+              <td>K or X</td>
+              <td>B / Circle</td>
+              <td>Heavy guard-breaking 2-hit combo that opens up shelled defenders.</td>
+            </tr>
+            <tr>
+              <td><strong>Hook Combo</strong></td>
+              <td>B or I</td>
+              <td>Y / Triangle</td>
+              <td>Close-range body-to-head power hooks for punishing stunned foes.</td>
+            </tr>
+            <tr>
+              <td><strong>Super Punch</strong></td>
+              <td>U or E (Swap: Q / Tab)</td>
+              <td>X / Square (Swap: Back)</td>
+              <td>Unleash Under Dog's signature Right Cross or earned Champion specials.</td>
+            </tr>
+            <tr>
+              <td><strong>Block &amp; Parry</strong></td>
+              <td>L or Shift (Hold)</td>
+              <td>L1 / L2</td>
+              <td>Absorb damage or time your guard right before impact for a clean parry.</td>
+            </tr>
+            <tr>
+              <td><strong>Slip / Dodge</strong></td>
+              <td>Space</td>
+              <td>R1 / R2</td>
+              <td>Brief invulnerability window to slip telegraphed haymakers and counter.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2>Story Mode Districts &amp; 9 Champions</h2>
+        <p>
+          Spin the interactive <strong>Box City Story Globe</strong> or switch to the District Map
+          to challenge the seven open territory gyms in any order. Defeating all seven unlocks
+          <strong>Louisville Coliseum</strong>, and clearing eight champions opens the final
+          subway-to-penthouse gauntlet against <strong>The Champ</strong>.
+        </p>
+        <div class="grid">
+          <div class="gym">
+            <span class="tag">ROUND 1 · SOUTHSIDE ALLEY</span>
+            <h3>Smoke</h3>
+            <p>Relentless bob-and-weave brawler who pressures inside Smoke's Boxing Gym. Slip his leaping left hook and answer with crisp counters.</p>
+          </div>
+          <div class="gym">
+            <span class="tag">ROUND 2 · DOCKSIDE BLOCK</span>
+            <h3>Stone Hands</h3>
+            <p>Heavy-handed slugger guarding La Forja Gym. Watch his iron-chin guard and crack it open with timed Uppercuts.</p>
+          </div>
+          <div class="gym">
+            <span class="tag">ROUND 3 · MIDTOWN CORRIDOR</span>
+            <h3>Hitman</h3>
+            <p>Tall sniper with a flickering long-range jab. Slip inside his reach to neutralize his straight right hand.</p>
+          </div>
+          <div class="gym">
+            <span class="tag">ROUND 4 · ASIAN MARKET</span>
+            <h3>Pop-Man</h3>
+            <p>Lightning southpaw volume puncher. Stay patient behind a tight guard, then punish the end of his flurries.</p>
+          </div>
+          <div class="gym">
+            <span class="tag">ROUND 5 · VELVET AVENUE</span>
+            <h3>Sweet Science</h3>
+            <p>Slick shoulder-roll counterpuncher inside Club Sweet Science. Bait his counter, slip cleanly, and attack the body.</p>
+          </div>
+          <div class="gym">
+            <span class="tag">ROUND 6 · MIDWAY CARNIVAL</span>
+            <h3>Gypsy King</h3>
+            <p>Giant switch-hitting showman under the Big Top. Respect his reach and step in during his recovery frames.</p>
+          </div>
+          <div class="gym">
+            <span class="tag">ROUND 7 · BIG G'S BACKYARD</span>
+            <h3>Big G</h3>
+            <p>Tank-like backyard powerhouse built on heavy defense and thunderous swings. Break his posture with Hook Combos.</p>
+          </div>
+          <div class="gym">
+            <span class="tag">ROUND 8 · LOUISVILLE COLISEUM</span>
+            <h3>The Greatest</h3>
+            <p>Unlocks after clearing the 7 open gyms. Master of footwork, feints, and blazing hand speed in the packed Coliseum.</p>
+          </div>
+          <div class="gym">
+            <span class="tag">ROUND 9 · NYC SUBWAY TO PENTHOUSE</span>
+            <h3>The Champ</h3>
+            <p>Unlocks after all 8 prior champions fall. Survive the subway car, stairs ambush, and White Tiger before the rooftop title bout.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Cornerman Upgrades, Super Punches &amp; Versus Mode</h2>
+        <ul>
+          <li>
+            <strong>Cornerman Boosts:</strong> Every time you beat a Story Champion, choose one
+            permanent boost—<strong>Hand Tape</strong> (punch power), <strong>Cardio</strong>
+            (stamina &amp; recovery), or <strong>Iron Chin</strong> (max health)—up to Level 3 each.
+          </li>
+          <li>
+            <strong>Earned Champion Specials:</strong> Defeating each champion adds their signature
+            Super Punch to Under Dog's arsenal. Cycle between unlocked specials mid-fight with the
+            Quick-Pause Punches button or <strong>Q</strong>.
+          </li>
+          <li>
+            <strong>Versus Mode:</strong> Jump straight into 1-on-1 championship bouts on the
+            spinning Versus fighter wheel—choose any unlocked Champion or Street Sub-Boss and pick
+            your difficulty (Rookie, Contender, or Champion).
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <a href="/">Play Box City</a>
+        <a href="/guide.html">Player Guide</a>
+        <a href="/about.html">About</a>
+        <a href="/privacy.html">Privacy Policy</a>
+        <p style="margin-top: 10px">&copy; 2026 KIP Digital Arcade. All rights reserved.</p>
+      </div>
+    </footer>
+  </body>
+</html>

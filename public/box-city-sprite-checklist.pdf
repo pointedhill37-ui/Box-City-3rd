@@ -1,0 +1,279 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Length 10074 >>
+stream
+0.07 0.09 0.15 rg
+0 708 612 84 re f
+0.96 0.62 0.04 rg
+0 703 612 5 re f
+1 1 1 rg
+BT /F2 19.5 Tf 44 754 Td (BOX CITY - PRODUCTION & SPRITE CHECKLIST) Tj ET
+0.98 0.80 0.24 rg
+BT /F1 10 Tf 44 734 Td (Missing Sprite Frames, Fixes Applied Today, Polish Roadmap & Gym-by-Gym Upgrades) Tj ET
+0.70 0.76 0.85 rg
+BT /F1 8.5 Tf 44 719 Td (Updated December 17, 2026  |  All 9 Champions, Sub-Bosses, Street Enemies & Gyms) Tj ET
+0.09 0.13 0.21 rg
+44 674 524 20 re f
+0.96 0.62 0.04 rg
+44 674 5 20 re f
+1 1 1 rg
+BT /F2 10.8 Tf 56 680.5 Td (1. SPRITE FRAMES NEEDED \(FOR TONIGHT'S ART SESSION\)) Tj ET
+0.75 0.38 0.02 rg
+BT /F2 9.5 Tf 44 656 Td (Champions - Highest Priority) Tj ET
+0.88 0.90 0.93 RG 0.6 w
+44 652.5 m 568 652.5 l S
+0.25 0.32 0.42 RG 0.85 w
+45 640.5 8.5 8.5 re S
+BT 59 642 Td 0.09 0.12 0.18 rg /F2 9 Tf (Smoke \(Round 1\): ) Tj 0.20 0.24 0.31 rg /F1 9 Tf (Dedicated standing idle sprite \(currently reuses walk0\) + dedicated upright normal left jab & right cross) Tj ET
+0.20 0.24 0.31 rg
+BT /F1 9 Tf 59 630.3 Td (sprites \(so normal upright 1-2s and 3-4 jab setups look distinct from his low-ducking special\).) Tj ET
+0.25 0.32 0.42 RG 0.85 w
+45 614.3 8.5 8.5 re S
+BT 59 615.8 Td 0.09 0.12 0.18 rg /F2 9 Tf (The Greatest \(Round 8\): ) Tj 0.20 0.24 0.31 rg /F1 9 Tf (Dedicated standing idle sprite matching his newer custom sprite style \(patched today to hold his) Tj ET
+0.20 0.24 0.31 rg
+BT /F1 9 Tf 59 604.0999999999999 Td (newer stance instead of old base art\) + dedicated crisp snapping left jab and uppercut frames.) Tj ET
+0.25 0.32 0.42 RG 0.85 w
+45 588.0999999999999 8.5 8.5 re S
+BT 59 589.5999999999999 Td 0.09 0.12 0.18 rg /F2 9 Tf (The Champ \(Round 9\): ) Tj 0.20 0.24 0.31 rg /F1 9 Tf (Matching newer-style frames for standing idle, guard/block, crisp lead jab \(currently uses left) Tj ET
+0.20 0.24 0.31 rg
+BT /F1 9 Tf 59 577.8999999999999 Td (uppercut frame\), and hook \(patched today to stay in his newer art style\).) Tj ET
+0.25 0.32 0.42 RG 0.85 w
+45 561.8999999999999 8.5 8.5 re S
+BT 59 563.3999999999999 Td 0.09 0.12 0.18 rg /F2 9 Tf (Big G \(Round 7\): ) Tj 0.20 0.24 0.31 rg /F1 9 Tf (Dedicated dodge/slip frame and uppercut frame.) Tj ET
+0.25 0.32 0.42 RG 0.85 w
+45 547.3999999999999 8.5 8.5 re S
+BT 59 548.8999999999999 Td 0.09 0.12 0.18 rg /F2 9 Tf (Hitman \(Round 3\): ) Tj 0.20 0.24 0.31 rg /F1 9 Tf (Dedicated stand-up get-up transition frame + optional separate hook frame distinct from his fiery body) Tj ET
+0.20 0.24 0.31 rg
+BT /F1 9 Tf 59 537.1999999999998 Td (shot.) Tj ET
+0.25 0.32 0.42 RG 0.85 w
+45 521.1999999999998 8.5 8.5 re S
+BT 59 522.6999999999998 Td 0.09 0.12 0.18 rg /F2 9 Tf (Stone Hands, Pop-Man, Sweet Science, Gypsy King: ) Tj 0.20 0.24 0.31 rg /F1 9 Tf (All core fight animations are already solid! Optional polish:) Tj ET
+0.20 0.24 0.31 rg
+BT /F1 9 Tf 59 510.99999999999983 Td (dedicated stand-up get-up transition frames for Stone Hands, Pop-Man, and Sweet Science.) Tj ET
+0.75 0.38 0.02 rg
+BT /F2 9.5 Tf 44 494.49999999999983 Td (Hero, Sub-Bosses & Street Enemies - Lower Priority) Tj ET
+0.88 0.90 0.93 RG 0.6 w
+44 490.99999999999983 m 568 490.99999999999983 l S
+0.25 0.32 0.42 RG 0.85 w
+45 478.99999999999983 8.5 8.5 re S
+BT 59 480.49999999999983 Td 0.09 0.12 0.18 rg /F2 9 Tf (Under Dog \(Hero\): ) Tj 0.20 0.24 0.31 rg /F1 9 Tf (Nearly 100% complete \(including all Champion Super Punches\). Only missing a dedicated stand-up get-up) Tj ET
+0.20 0.24 0.31 rg
+BT /F1 9 Tf 59 468.79999999999984 Td (transition frame.) Tj ET
+0.25 0.32 0.42 RG 0.85 w
+45 452.79999999999984 8.5 8.5 re S
+BT 59 454.29999999999984 Td 0.09 0.12 0.18 rg /F2 9 Tf (Monkeys \(Red / Blue / Gold\): ) Tj 0.20 0.24 0.31 rg /F1 9 Tf (Missing hit recoil, dizzy, victory celebration, and HUD portrait head sprites.) Tj ET
+0.25 0.32 0.42 RG 0.85 w
+45 438.29999999999984 8.5 8.5 re S
+BT 59 439.79999999999984 Td 0.09 0.12 0.18 rg /F2 9 Tf (Alley Dog: ) Tj 0.20 0.24 0.31 rg /F1 9 Tf (Missing hit recoil, dizzy, and HUD portrait head sprites.) Tj ET
+0.25 0.32 0.42 RG 0.85 w
+45 423.79999999999984 8.5 8.5 re S
+BT 59 425.29999999999984 Td 0.09 0.12 0.18 rg /F2 9 Tf (Tricycle Fire Clown: ) Tj 0.20 0.24 0.31 rg /F1 9 Tf (Missing dizzy, victory, and HUD portrait head sprites.) Tj ET
+0.25 0.32 0.42 RG 0.85 w
+45 409.29999999999984 8.5 8.5 re S
+BT 59 410.79999999999984 Td 0.09 0.12 0.18 rg /F2 9 Tf (Suburban Brawlers \(Polo / Plaid / Grill\): ) Tj 0.20 0.24 0.31 rg /F1 9 Tf (Missing guard/block, dodge, victory, and HUD portrait head sprites.) Tj ET
+0.25 0.32 0.42 RG 0.85 w
+45 394.79999999999984 8.5 8.5 re S
+BT 59 396.29999999999984 Td 0.09 0.12 0.18 rg /F2 9 Tf (Coach, White Tiger, Dragon, Ghost, Mask Up, Clown Boxer: ) Tj 0.20 0.24 0.31 rg /F1 9 Tf (Strong coverage already - optional polish is dedicated get-up) Tj ET
+0.20 0.24 0.31 rg
+BT /F1 9 Tf 59 384.59999999999985 Td (transition frames \(except White Tiger\) and a dedicated hit recoil frame for Coach.) Tj ET
+0.09 0.13 0.21 rg
+44 360.09999999999985 524 20 re f
+0.96 0.62 0.04 rg
+44 360.09999999999985 5 20 re f
+1 1 1 rg
+BT /F2 10.8 Tf 56 366.59999999999985 Td (2. GLITCHES & FIXES COMPLETED IN THIS UPDATE) Tj ET
+0.08 0.56 0.30 rg
+45 342.59999999999985 8.5 8.5 re f
+1 1 1 RG 1.15 w
+46.8 346.89999999999986 m 48.7 344.6999999999999 l 51.9 349.29999999999984 l S
+BT 59 344.09999999999985 Td 0.09 0.12 0.18 rg /F2 9 Tf (The Greatest Idle & Uppercut Style Pop FIXED: ) Tj 0.20 0.24 0.31 rg /F1 9 Tf (Added custom idle0/idle1 and uppercut handlers in his newer sprite block) Tj ET
+0.20 0.24 0.31 rg
+BT /F1 9 Tf 59 332.39999999999986 Td (so he never snaps back to his older base art between moves.) Tj ET
+0.08 0.56 0.30 rg
+45 316.39999999999986 8.5 8.5 re f
+1 1 1 RG 1.15 w
+46.8 320.6999999999999 m 48.7 318.4999999999999 l 51.9 323.09999999999985 l S
+BT 59 317.89999999999986 Td 0.09 0.12 0.18 rg /F2 9 Tf (The Champ Idle & Hook Style Pop FIXED: ) Tj 0.20 0.24 0.31 rg /F1 9 Tf (Locked The Champ's idle and hook poses into his newer custom golden-sparkle) Tj ET
+0.20 0.24 0.31 rg
+BT /F1 9 Tf 59 306.1999999999999 Td (sprite style so he stays cohesive throughout the penthouse bout.) Tj ET
+0.08 0.56 0.30 rg
+45 290.1999999999999 8.5 8.5 re f
+1 1 1 RG 1.15 w
+46.8 294.4999999999999 m 48.7 292.2999999999999 l 51.9 296.89999999999986 l S
+BT 59 291.6999999999999 Td 0.09 0.12 0.18 rg /F2 9 Tf (Smoke Upright Jab Posture Separation FIXED: ) Tj 0.20 0.24 0.31 rg /F1 9 Tf (Raised and tightened Smoke's upright jab stance vs. his low-crouching) Tj ET
+0.20 0.24 0.31 rg
+BT /F1 9 Tf 59 279.9999999999999 Td (ducking hook so players can visibly tell hittable setup jabs apart from his untouchable ducking special.) Tj ET
+0.08 0.56 0.30 rg
+45 263.9999999999999 8.5 8.5 re f
+1 1 1 RG 1.15 w
+46.8 268.2999999999999 m 48.7 266.0999999999999 l 51.9 270.6999999999999 l S
+BT 59 265.4999999999999 Td 0.09 0.12 0.18 rg /F2 9 Tf (Unused Asset Bloat Cleaned FIXED: ) Tj 0.20 0.24 0.31 rg /F1 9 Tf (Audited all code & UI references and safely removed 38 unreferenced legacy) Tj ET
+0.20 0.24 0.31 rg
+BT /F1 9 Tf 59 253.7999999999999 Td (screenshots from public/assets/aistudio \(freed 21.4 MB with zero broken images\).) Tj ET
+0.08 0.56 0.30 rg
+45 237.7999999999999 8.5 8.5 re f
+1 1 1 RG 1.15 w
+46.8 242.0999999999999 m 48.7 239.8999999999999 l 51.9 244.4999999999999 l S
+BT 59 239.2999999999999 Td 0.09 0.12 0.18 rg /F2 9 Tf (Setup Jab Telegraph Cue & Audio ADDED: ) Tj 0.20 0.24 0.31 rg /F1 9 Tf (Added crisp snap audio with a subtle high telegraph ping and golden glint on) Tj ET
+0.20 0.24 0.31 rg
+BT /F1 9 Tf 59 227.5999999999999 Td (the final setup jab right before a Champion unleashes their big payoff shot.) Tj ET
+0.08 0.56 0.30 rg
+45 211.5999999999999 8.5 8.5 re f
+1 1 1 RG 1.15 w
+46.8 215.89999999999992 m 48.7 213.6999999999999 l 51.9 218.2999999999999 l S
+BT 59 213.0999999999999 Td 0.09 0.12 0.18 rg /F2 9 Tf (Late-Round Champion "LOCKED IN!" Tell ADDED: ) Tj 0.20 0.24 0.31 rg /F1 9 Tf (Champions now flash a sweat/gold intensity burst + sting sound once) Tj ET
+0.20 0.24 0.31 rg
+BT /F1 9 Tf 59 201.39999999999992 Td (when dropping below 35% HP to signal peak late-round danger.) Tj ET
+0.08 0.56 0.30 rg
+45 185.39999999999992 8.5 8.5 re f
+1 1 1 RG 1.15 w
+46.8 189.69999999999993 m 48.7 187.49999999999991 l 51.9 192.0999999999999 l S
+BT 59 186.89999999999992 Td 0.09 0.12 0.18 rg /F2 9 Tf (Smoke's Gym Haze & Penthouse Searchlight ADDED: ) Tj 0.20 0.24 0.31 rg /F1 9 Tf (Added gentle rising warm haze wisps in Smoke's Gym and a slow) Tj ET
+0.20 0.24 0.31 rg
+BT /F1 9 Tf 59 175.19999999999993 Td (sweeping Manhattan searchlight outside The Champ's Penthouse glass.) Tj ET
+0.09 0.13 0.21 rg
+44 150.69999999999993 524 20 re f
+0.96 0.62 0.04 rg
+44 150.69999999999993 5 20 re f
+1 1 1 rg
+BT /F2 10.8 Tf 56 157.19999999999993 Td (3. NEXT GAMEPLAY & POLISH OPPORTUNITIES) Tj ET
+0.25 0.32 0.42 RG 0.85 w
+45 133.19999999999993 8.5 8.5 re S
+BT 59 134.69999999999993 Td 0.09 0.12 0.18 rg /F2 9 Tf (Pre-Fight "Tale of the Tape" Card: ) Tj 0.20 0.24 0.31 rg /F1 9 Tf (Show a crisp 1.5-second Tale of the Tape banner \(Champion stats, record, weakness) Tj ET
+0.20 0.24 0.31 rg
+BT /F1 9 Tf 59 122.99999999999993 Td (hint\) while the next gym's high-res sprite sheets finish decoding so arena transitions feel seamless.) Tj ET
+0.25 0.32 0.42 RG 0.85 w
+45 106.99999999999993 8.5 8.5 re S
+BT 59 108.49999999999993 Td 0.09 0.12 0.18 rg /F2 9 Tf (Body Shot vs. Head Shot Audio Variety: ) Tj 0.20 0.24 0.31 rg /F1 9 Tf (Give body shots a deeper hollow thud and counter hooks a sharper arcade crack to) Tj ET
+0.20 0.24 0.31 rg
+BT /F1 9 Tf 59 96.79999999999993 Td (make inside fighting feel even punchier.) Tj ET
+0.25 0.32 0.42 RG 0.85 w
+45 80.79999999999993 8.5 8.5 re S
+BT 59 82.29999999999993 Td 0.09 0.12 0.18 rg /F2 9 Tf (Champion Knockdown Spotlight Reaction: ) Tj 0.20 0.24 0.31 rg /F1 9 Tf (Brief 0.6s dramatic spotlight focus or camera flash burst synced directly to) Tj ET
+0.20 0.24 0.31 rg
+BT /F1 9 Tf 59 70.59999999999992 Td (knockdowns in Coliseum and Big Top rings.) Tj ET
+0.55 0.60 0.68 rg
+BT /F1 8 Tf 44 22 Td (Box City Boxing  |  Production Checklist & Polish Guide) Tj ET
+BT /F1 8 Tf 520 22 Td (Page 1 of 2) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 5379 >>
+stream
+0.94 0.96 0.98 rg
+0 758 612 34 re f
+0.96 0.62 0.04 rg
+0 756 612 2 re f
+0.12 0.16 0.24 rg
+BT /F2 9.5 Tf 44 770 Td (BOX CITY - SPRITE, GLITCH & GYM CHECKLIST) Tj ET
+0.25 0.32 0.42 RG 0.85 w
+45 736.5 8.5 8.5 re S
+BT 59 738 Td 0.09 0.12 0.18 rg /F2 9 Tf (Sprite Sheet Packing / WebP Pass \(Future\): ) Tj 0.20 0.24 0.31 rg /F1 9 Tf (Converting the remaining ~100 MB of PNG/JPG screenshots to WebP when) Tj ET
+0.20 0.24 0.31 rg
+BT /F1 9 Tf 59 726.3 Td (all art is finalized can shrink total download size by 60-75% for much faster mobile loading.) Tj ET
+0.09 0.13 0.21 rg
+44 701.8 524 20 re f
+0.96 0.62 0.04 rg
+44 701.8 5 20 re f
+1 1 1 rg
+BT /F2 10.8 Tf 56 708.3 Td (4. GYM & LEVEL UPGRADE IDEAS \(ROUND BY ROUND\)) Tj ET
+0.25 0.32 0.42 RG 0.85 w
+45 684.3 8.5 8.5 re S
+BT 59 685.8 Td 0.09 0.12 0.18 rg /F2 9 Tf (Round 1 - Smoke's Gym: ) Tj 0.20 0.24 0.31 rg /F1 9 Tf (Rising warm gym haze is now live! Next great addition: a tiny swinging speed bag mounted on the) Tj ET
+0.20 0.24 0.31 rg
+BT /F1 9 Tf 59 674.0999999999999 Td (back brick wall beside the posters.) Tj ET
+0.25 0.32 0.42 RG 0.85 w
+45 658.0999999999999 8.5 8.5 re S
+BT 59 659.5999999999999 Td 0.09 0.12 0.18 rg /F2 9 Tf (Round 2 - Stone Hands' Gym \(La Forja\): ) Tj 0.20 0.24 0.31 rg /F1 9 Tf (Already rich with the mural, shrine candles, and swinging bags. Adding 1-2) Tj ET
+0.20 0.24 0.31 rg
+BT /F1 9 Tf 59 647.8999999999999 Td (cornermen with towels/buckets along the wooden side walkways will anchor the edges.) Tj ET
+0.25 0.32 0.42 RG 0.85 w
+45 631.8999999999999 8.5 8.5 re S
+BT 59 633.3999999999999 Td 0.09 0.12 0.18 rg /F2 9 Tf (Round 3 - Hitman's Gym: ) Tj 0.20 0.24 0.31 rg /F1 9 Tf (The 6 swinging bags and background fighters look awesome. Adding small chalk/dust puffs when) Tj ET
+0.20 0.24 0.31 rg
+BT /F1 9 Tf 59 621.6999999999998 Td (background boxers hit bags or skip rope will add extra motion.) Tj ET
+0.25 0.32 0.42 RG 0.85 w
+45 605.6999999999998 8.5 8.5 re S
+BT 59 607.1999999999998 Td 0.09 0.12 0.18 rg /F2 9 Tf (Round 4 - Pop-Man's Gym: ) Tj 0.20 0.24 0.31 rg /F1 9 Tf (Currently has 1 cheering spectator behind the ring. Adding 2-3 local gym regulars or a trainer) Tj ET
+0.20 0.24 0.31 rg
+BT /F1 9 Tf 59 595.4999999999998 Td (holding focus mitts by the sides under the red lanterns will fill the room out nicely.) Tj ET
+0.25 0.32 0.42 RG 0.85 w
+45 579.4999999999998 8.5 8.5 re S
+BT 59 580.9999999999998 Td 0.09 0.12 0.18 rg /F2 9 Tf (Round 5 - Sweet Science's Club Gym: ) Tj 0.20 0.24 0.31 rg /F1 9 Tf (Neon dancers and red/cyan pulsing sign shine. Adding a dark DJ booth silhouette) Tj ET
+0.20 0.24 0.31 rg
+BT /F1 9 Tf 59 569.2999999999997 Td (or velvet-rope VIP onlookers in the back corners will double down on the upscale club theme.) Tj ET
+0.25 0.32 0.42 RG 0.85 w
+45 553.2999999999997 8.5 8.5 re S
+BT 59 554.7999999999997 Td 0.09 0.12 0.18 rg /F2 9 Tf (Round 6 - Gypsy King's Big Top Circus: ) Tj 0.20 0.24 0.31 rg /F1 9 Tf (Prowling & leaping Lion and Tiger outside the ring are a standout signature!) Tj ET
+0.20 0.24 0.31 rg
+BT /F1 9 Tf 59 543.0999999999997 Td (Adding a sweeping ringmaster spotlight that tracks knockdowns will make big moments pop.) Tj ET
+0.25 0.32 0.42 RG 0.85 w
+45 527.0999999999997 8.5 8.5 re S
+BT 59 528.5999999999997 Td 0.09 0.12 0.18 rg /F2 9 Tf (Round 7 - Big G's Backyard Ring: ) Tj 0.20 0.24 0.31 rg /F1 9 Tf (Grass, crowd, and red drink cooler look super authentic. Adding a smoking backyard) Tj ET
+0.20 0.24 0.31 rg
+BT /F1 9 Tf 59 516.8999999999996 Td (BBQ grill in the far corner and warm swaying patio string lights overhead will complete the block-party mood.) Tj ET
+0.25 0.32 0.42 RG 0.85 w
+45 500.89999999999964 8.5 8.5 re S
+BT 59 502.39999999999964 Td 0.09 0.12 0.18 rg /F2 9 Tf (Round 8 - The Greatest's Coliseum: ) Tj 0.20 0.24 0.31 rg /F1 9 Tf (Opposite-corner broadcast cameramen and packed stadium stands look iconic! Adding) Tj ET
+0.20 0.24 0.31 rg
+BT /F1 9 Tf 59 490.69999999999965 Td (synchronized ringside flashbulb bursts on big punches and a press-row/ring-announcer silhouette will elevate championship) Tj ET
+0.20 0.24 0.31 rg
+BT /F1 9 Tf 59 478.99999999999966 Td (night.) Tj ET
+0.25 0.32 0.42 RG 0.85 w
+45 462.99999999999966 8.5 8.5 re S
+BT 59 464.49999999999966 Td 0.09 0.12 0.18 rg /F2 9 Tf (Round 9 - The Champ's Penthouse: ) Tj 0.20 0.24 0.31 rg /F1 9 Tf (Distant skyline searchlight is now live alongside the flickering chandelier! Adding) Tj ET
+0.20 0.24 0.31 rg
+BT /F1 9 Tf 59 452.79999999999967 Td (occasional distant storm lightning behind the skyline or VIP champagne onlookers by the velvet rail will crown the final boss) Tj ET
+0.20 0.24 0.31 rg
+BT /F1 9 Tf 59 441.0999999999997 Td (fight.) Tj ET
+1.0 0.97 0.90 rg
+44 384.5999999999997 524 48 re f
+0.96 0.62 0.04 rg
+44 384.5999999999997 4 48 re f
+0.90 0.78 0.52 RG 0.6 w
+44 384.5999999999997 524 48 re S
+0.25 0.18 0.06 rg
+BT /F2 8.8 Tf 55 419.5999999999997 Td (TONIGHT'S TOP 3 PRIORITY: Focus first on Smoke \(idle + upright jab/cross\), The Greatest \(idle + crisp jab\), and) Tj ET
+0.25 0.18 0.06 rg
+BT /F2 8.8 Tf 55 407.5999999999997 Td (The Champ \(idle + guard + jab\). Those 3 sprite sheets will deliver the biggest instant visual jump across the entire) Tj ET
+0.25 0.18 0.06 rg
+BT /F2 8.8 Tf 55 395.5999999999997 Td (game!) Tj ET
+0.55 0.60 0.68 rg
+BT /F1 8 Tf 44 22 Td (Box City Boxing  |  Production Checklist & Polish Guide) Tj ET
+BT /F1 8 Tf 520 22 Td (Page 2 of 2) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 7 0 R >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000191 00000 n 
+0000000266 00000 n 
+0000010393 00000 n 
+0000010529 00000 n 
+0000015960 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R >>
+startxref
+16096
+%%EOF

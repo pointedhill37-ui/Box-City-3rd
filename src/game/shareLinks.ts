@@ -1,5 +1,4 @@
-const FALLBACK_PUBLIC_GAME_URL =
-  'https://ais-pre-xbxltnmv6fwhf56wr57s3o-279648558494.us-east1.run.app/';
+const FALLBACK_PUBLIC_GAME_URL = 'https://kipdigitalarcade.com/';
 
 function resolvePublicGameUrl(): string {
   if (typeof window !== 'undefined' && window.location?.origin) {

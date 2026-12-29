@@ -1880,7 +1880,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           </div>
         ) : (
           <>
-            <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
+            <div className="max-w-7xl mx-auto flex items-center justify-between gap-1.5 sm:gap-4">
               {/* Player Meters */}
               <div className="flex-1 min-w-0 max-w-xs">
                 <div className="flex items-center justify-between text-[10px] sm:text-xs font-pixel mb-0.5 gap-1.5">
@@ -2003,11 +2003,11 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
               </div>
 
               {/* Score & Round */}
-              <div className="flex flex-col items-center shrink-0 px-1">
-                <span className="font-pixel text-[10px] sm:text-xs text-amber-400 tabular-nums">
+              <div className="flex flex-col items-center shrink-0 px-0.5 sm:px-1">
+                <span className="font-pixel text-[9px] sm:text-xs text-amber-400 tabular-nums">
                   {hud.score.toString().padStart(6, '0')}
                 </span>
-                <span className="font-arcade text-[11px] sm:text-xs text-slate-300 font-bold">
+                <span className="font-arcade text-[10px] sm:text-xs text-slate-300 font-bold whitespace-nowrap">
                   {hud.bout
                     ? `ROUND ${hud.bout.round}`
                     : hud.mode === 'VS'
@@ -2018,7 +2018,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
               </div>
 
               {/* Enemy Target Health + Quick Controls */}
-              <div className="flex items-center gap-1.5 sm:gap-2 flex-1 justify-end min-w-0 max-w-xs">
+              <div className="flex items-center gap-1 sm:gap-2 shrink-0 sm:flex-1 justify-end sm:min-w-0 max-w-xs">
                 {hud.activeEnemy ? (
                   <div className="flex-1 min-w-0 max-w-[150px] hidden sm:block">
                     <div className="flex items-center justify-between text-[10px] font-pixel mb-0.5 gap-1">
@@ -2057,10 +2057,10 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
                   onClick={handleToggleSideView}
                   title="Preview Full-Screen Sideways Gameplay with Transparent Controls"
                   aria-label="Side Screen View"
-                  className="inline-flex min-h-[36px] px-2 sm:px-2.5 items-center justify-center gap-1 rounded bg-amber-500/20 hover:bg-amber-500/35 text-[11px] sm:text-xs font-arcade font-bold text-amber-300 cursor-pointer whitespace-nowrap border border-amber-400/70"
+                  className="inline-flex min-h-[32px] min-w-[32px] px-1.5 sm:min-h-[36px] sm:min-w-0 sm:px-2.5 items-center justify-center gap-1 rounded bg-amber-500/20 hover:bg-amber-500/35 text-[11px] sm:text-xs font-arcade font-bold text-amber-300 cursor-pointer whitespace-nowrap border border-amber-400/70"
                 >
                   <RotateCw className="w-3.5 h-3.5 shrink-0" />
-                  <span>Side</span>
+                  <span className="hidden sm:inline">Side</span>
                 </button>
 
                 <button
@@ -2072,12 +2072,12 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
                       : 'Full Screen (Hide Browser Bars)'
                   }
                   aria-label={isFullscreen ? 'Exit Full Screen' : 'Full Screen'}
-                  className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded bg-slate-900/80 hover:bg-slate-800 text-slate-100 cursor-pointer border border-slate-700"
+                  className="min-h-[32px] min-w-[32px] sm:min-h-[36px] sm:min-w-[36px] flex items-center justify-center rounded bg-slate-900/80 hover:bg-slate-800 text-slate-100 cursor-pointer border border-slate-700"
                 >
                   {isFullscreen ? (
-                    <Minimize2 className="w-4 h-4" />
+                    <Minimize2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   ) : (
-                    <Maximize2 className="w-4 h-4" />
+                    <Maximize2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   )}
                 </button>
 
@@ -2097,12 +2097,12 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
                     )
                   }
                   aria-label={phase === 'PAUSED' ? 'Resume game' : 'Pause game'}
-                  className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded bg-slate-900/80 hover:bg-slate-800 text-slate-100 cursor-pointer border border-slate-700"
+                  className="min-h-[32px] min-w-[32px] sm:min-h-[36px] sm:min-w-[36px] flex items-center justify-center rounded bg-slate-900/80 hover:bg-slate-800 text-slate-100 cursor-pointer border border-slate-700"
                 >
                   {phase === 'PAUSED' ? (
-                    <Play className="w-4 h-4" />
+                    <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   ) : (
-                    <Pause className="w-4 h-4" />
+                    <Pause className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   )}
                 </button>
 
@@ -2110,9 +2110,9 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
                   type="button"
                   onClick={onExitToTitle}
                   aria-label="Back to homepage"
-                  className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded bg-slate-900/80 hover:bg-slate-800 text-slate-100 cursor-pointer border border-slate-700"
+                  className="min-h-[32px] min-w-[32px] sm:min-h-[36px] sm:min-w-[36px] flex items-center justify-center rounded bg-slate-900/80 hover:bg-slate-800 text-slate-100 cursor-pointer border border-slate-700"
                 >
-                  <Home className="w-4 h-4" />
+                  <Home className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </button>
               </div>
             </div>

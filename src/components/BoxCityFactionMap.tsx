@@ -265,7 +265,6 @@ export const BoxCityFullMapModal: React.FC<BoxCityFullMapModalProps> = ({
   const defeatedSet = new Set<string>(unlockedChampions);
   const defeatedOpenCount = getDefeatedOpenChampionCount(unlockedChampions);
   const defeatedPreChampCount = getDefeatedPreChampCount(unlockedChampions);
-  const round8Unlocked = isRound8Unlocked(unlockedChampions);
 
   const inspectedRound = hoveredRound ?? selectedRound;
   const inspectedFaction =
@@ -314,12 +313,10 @@ export const BoxCityFullMapModal: React.FC<BoxCityFullMapModalProps> = ({
               BOX CITY FACTIONS
             </h2>
             <div className="flex items-center gap-2 font-arcade text-[11px] sm:text-xs text-slate-400 leading-none mt-0.5 truncate">
-              <span>9 Territory Gyms</span>
+              <span>9 Champions · 9 Levels</span>
               <span aria-hidden="true">·</span>
               <span className="text-emerald-400 font-bold tabular-nums">
-                {round8Unlocked
-                  ? `${defeatedPreChampCount}/8 Cleared`
-                  : `${defeatedOpenCount}/7 Cleared`}
+                {unlockedChampions.length}/9 Cleared
               </span>
             </div>
           </div>
@@ -573,9 +570,6 @@ export const BoxCityFactionMap: React.FC<BoxCityFactionMapProps> = ({
   const [viewMode, setViewMode] = useState<'globe' | 'map'>('globe');
 
   const defeatedSet = new Set<string>(unlockedChampions);
-  const defeatedOpenCount = getDefeatedOpenChampionCount(unlockedChampions);
-  const defeatedPreChampCount = getDefeatedPreChampCount(unlockedChampions);
-  const round8Unlocked = isRound8Unlocked(unlockedChampions);
 
   const inspectedRound = hoveredRound ?? selectedRound;
   const inspectedFaction =
@@ -653,9 +647,7 @@ export const BoxCityFactionMap: React.FC<BoxCityFactionMapProps> = ({
               </button>
             ) : null}
             <span className="font-arcade text-xs text-emerald-400 font-bold tabular-nums whitespace-nowrap">
-              {round8Unlocked
-                ? `${defeatedPreChampCount}/8 Cleared`
-                : `${defeatedOpenCount}/7 Cleared`}
+              {unlockedChampions.length}/9 Cleared
             </span>
           </div>
         </div>

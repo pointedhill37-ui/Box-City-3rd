@@ -16,6 +16,7 @@ import {
   getDefeatedPreChampCount,
   isFinalBossFighterLocked,
   isStoryRoundLocked,
+  isSubBossPaletteId,
   LOCK_ENDGAME_CHAMPIONS,
   SUB_BOSS_ROSTER,
   type VsFighterSpec,
@@ -165,6 +166,7 @@ function prefersReducedMotion(): boolean {
 export interface VsFighterGlobeWheelProps {
   selectedPalette: FighterPaletteId;
   unlockedChampions: ChampionPaletteId[];
+  unlockedSubBosses?: FighterPaletteId[];
   filter?: VsWheelFilter;
   onSelectOpponent: (fighter: VsFighterSpec) => void;
   onFightOpponent?: (fighter: VsFighterSpec) => void;
@@ -176,6 +178,7 @@ export interface VsFighterGlobeWheelProps {
 export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
   selectedPalette,
   unlockedChampions,
+  unlockedSubBosses = [],
   filter = 'all',
   onSelectOpponent,
   onFightOpponent,
@@ -233,6 +236,7 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
   const lastCommittedPaletteRef = useRef<FighterPaletteId>(selectedPalette);
   const prevItemsRef = useRef(items);
   const unlockedRef = useRef(unlockedChampions);
+  const unlockedSubBossesRef = useRef(unlockedSubBosses);
   const onSelectRef = useRef(onSelectOpponent);
   const stageWidthRef = useRef(stageSize.w);
   const visualSpreadGainRef = useRef(count >= 12 ? 1.42 : count >= 8 ? 1.05 : 0.92);
@@ -247,16 +251,17 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
   useEffect(() => {
     selectedPaletteRef.current = selectedPalette;
     unlockedRef.current = unlockedChampions;
+    unlockedSubBossesRef.current = unlockedSubBosses;
     onSelectRef.current = onSelectOpponent;
-  }, [selectedPalette, unlockedChampions, onSelectOpponent]);
+  }, [selectedPalette, unlockedChampions, unlockedSubBosses, onSelectOpponent]);
 
   useEffect(() => {
     stageWidthRef.current = stageSize.w;
   }, [stageSize.w]);
 
   const defeatedSet = useMemo(
-    () => new Set<string>(unlockedChampions),
-    [unlockedChampions]
+    () => new Set<string>([...unlockedChampions, ...unlockedSubBosses]),
+    [unlockedChampions, unlockedSubBosses]
   );
   const defeatedOpenCount = getDefeatedOpenChampionCount(unlockedChampions);
   const defeatedPreChampCount = getDefeatedPreChampCount(unlockedChampions);
@@ -294,7 +299,8 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
     if (!entry) return;
     const locked = isFinalBossFighterLocked(
       entry.spec.palette,
-      unlockedRef.current
+      unlockedRef.current,
+      unlockedSubBossesRef.current
     );
     if (!locked) {
       lastCommittedPaletteRef.current = entry.spec.palette;
@@ -614,7 +620,11 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
       const entry = items[centeredIdx];
       if (
         entry &&
-        !isFinalBossFighterLocked(entry.spec.palette, unlockedChampions)
+        !isFinalBossFighterLocked(
+          entry.spec.palette,
+          unlockedChampions,
+          unlockedSubBosses
+        )
       ) {
         e.preventDefault();
         onSelectOpponent(entry.spec);
@@ -626,7 +636,11 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
   const centeredIdx = getIndexForRotation(rotationDeg);
   const focusedEntry = items[centeredIdx] ?? items[0];
   const focusedLocked = focusedEntry
-    ? isFinalBossFighterLocked(focusedEntry.spec.palette, unlockedChampions)
+    ? isFinalBossFighterLocked(
+        focusedEntry.spec.palette,
+        unlockedChampions,
+        unlockedSubBosses
+      )
     : false;
 
   // Curved Boxing-Ring Globe geometry
@@ -793,7 +807,8 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
             const isCentered = idx === centeredIdx;
             const isLocked = isFinalBossFighterLocked(
               entry.spec.palette,
-              unlockedChampions
+              unlockedChampions,
+              unlockedSubBosses
             );
 
             let style: React.CSSProperties;
@@ -881,7 +896,8 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
             const isCentered = idx === centeredIdx;
             const isLocked = isFinalBossFighterLocked(
               entry.spec.palette,
-              unlockedChampions
+              unlockedChampions,
+              unlockedSubBosses
             );
             const isDefeated = defeatedSet.has(entry.spec.palette);
             const imgFailed = Boolean(failedImages[entry.spec.palette]);
@@ -1091,7 +1107,8 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
             const isCentered = idx === centeredIdx;
             const isLocked = isFinalBossFighterLocked(
               entry.spec.palette,
-              unlockedChampions
+              unlockedChampions,
+              unlockedSubBosses
             );
 
             let style: React.CSSProperties;
@@ -1213,7 +1230,8 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
             const isCentered = idx === centeredIdx;
             const isLocked = isFinalBossFighterLocked(
               entry.spec.palette,
-              unlockedChampions
+              unlockedChampions,
+              unlockedSubBosses
             );
             const isDefeated = defeatedSet.has(entry.spec.palette);
 
@@ -1222,9 +1240,11 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
               : `${entry.homeLabel}${isDefeated ? ' · DEFEATED' : ''}`;
             const secondaryLine =
               isLocked && LOCK_ENDGAME_CHAMPIONS
-                ? entry.spec.palette === 'champ_greatest'
-                  ? `CLEAR 7 OPEN STORY GYMS (${defeatedOpenCount}/7) TO UNLOCK`
-                  : `CLEAR 7 GYMS + GREATEST (${defeatedPreChampCount}/8) TO UNLOCK`
+                ? isSubBossPaletteId(entry.spec.palette)
+                  ? `BEAT ${entry.spec.name} IN STORY MODE (ROUND ${entry.spec.round})`
+                  : entry.spec.palette === 'champ_greatest'
+                  ? `BEAT ALL 7 CHAMPIONS (${defeatedOpenCount}/7) IN VS OR STORY`
+                  : `BEAT ALL 7 CHAMPS + GREATEST (${defeatedPreChampCount}/8) IN VS OR STORY`
                 : !compact
                 ? entry.spec.tagline
                 : undefined;
@@ -1320,6 +1340,7 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
 interface VsFighterWheelShowcaseProps {
   selectedPalette: FighterPaletteId;
   unlockedChampions: ChampionPaletteId[];
+  unlockedSubBosses?: FighterPaletteId[];
   filter: VsWheelFilter;
   onChangeFilter: (f: VsWheelFilter) => void;
   onSelectOpponent: (fighter: VsFighterSpec) => void;
@@ -1333,6 +1354,7 @@ interface VsFighterWheelShowcaseProps {
 export const VsFighterWheelShowcase: React.FC<VsFighterWheelShowcaseProps> = ({
   selectedPalette,
   unlockedChampions,
+  unlockedSubBosses = [],
   filter,
   onChangeFilter,
   onSelectOpponent,
@@ -1340,7 +1362,12 @@ export const VsFighterWheelShowcase: React.FC<VsFighterWheelShowcaseProps> = ({
   onOpenFullWheel,
 }) => {
   const unlockedOpponents = VS_OPPONENT_ROSTER.filter(
-    (e) => !isFinalBossFighterLocked(e.spec.palette, unlockedChampions)
+    (e) =>
+      !isFinalBossFighterLocked(
+        e.spec.palette,
+        unlockedChampions,
+        unlockedSubBosses
+      )
   ).length;
 
   return (
@@ -1387,6 +1414,7 @@ export const VsFighterWheelShowcase: React.FC<VsFighterWheelShowcaseProps> = ({
       <VsFighterGlobeWheel
         selectedPalette={selectedPalette}
         unlockedChampions={unlockedChampions}
+        unlockedSubBosses={unlockedSubBosses}
         filter={filter}
         onSelectOpponent={onSelectOpponent}
         onFightOpponent={onFightOpponent}
@@ -1401,6 +1429,7 @@ interface VsFighterFullWheelModalProps {
   selectedPalette: FighterPaletteId;
   arenaRound: number;
   unlockedChampions: ChampionPaletteId[];
+  unlockedSubBosses?: FighterPaletteId[];
   filter: VsWheelFilter;
   onChangeFilter: (f: VsWheelFilter) => void;
   onSelectOpponent: (fighter: VsFighterSpec) => void;
@@ -1429,6 +1458,7 @@ export const VsFighterFullWheelModal: React.FC<VsFighterFullWheelModalProps> = (
   selectedPalette,
   arenaRound,
   unlockedChampions,
+  unlockedSubBosses = [],
   filter,
   onChangeFilter,
   onSelectOpponent,
@@ -1461,12 +1491,21 @@ export const VsFighterFullWheelModal: React.FC<VsFighterFullWheelModalProps> = (
     VS_OPPONENT_ROSTER[0];
   const selectedLocked = isFinalBossFighterLocked(
     selectedEntry.spec.palette,
-    unlockedChampions
+    unlockedChampions,
+    unlockedSubBosses
   );
   const unlockedOpponents = VS_OPPONENT_ROSTER.filter(
-    (e) => !isFinalBossFighterLocked(e.spec.palette, unlockedChampions)
+    (e) =>
+      !isFinalBossFighterLocked(
+        e.spec.palette,
+        unlockedChampions,
+        unlockedSubBosses
+      )
   ).length;
-  const defeatedSet = new Set<string>(unlockedChampions);
+  const defeatedSet = new Set<string>([
+    ...unlockedChampions,
+    ...unlockedSubBosses,
+  ]);
 
   return (
     <div
@@ -1541,6 +1580,7 @@ export const VsFighterFullWheelModal: React.FC<VsFighterFullWheelModalProps> = (
           <VsFighterGlobeWheel
             selectedPalette={selectedPalette}
             unlockedChampions={unlockedChampions}
+            unlockedSubBosses={unlockedSubBosses}
             filter={filter}
             onSelectOpponent={onSelectOpponent}
             onFightOpponent={onFightOpponent}
@@ -1555,7 +1595,8 @@ export const VsFighterFullWheelModal: React.FC<VsFighterFullWheelModalProps> = (
           {filteredList.map((entry) => {
             const isLocked = isFinalBossFighterLocked(
               entry.spec.palette,
-              unlockedChampions
+              unlockedChampions,
+              unlockedSubBosses
             );
             const isDefeated = defeatedSet.has(entry.spec.palette);
             const isSelected = selectedEntry.spec.palette === entry.spec.palette;

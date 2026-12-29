@@ -29,8 +29,8 @@ import {
   type Firestore,
 } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
-import { isChampionPaletteId } from './game/champions';
-import { ChampionPaletteId } from './game/types';
+import { isChampionPaletteId, isSubBossPaletteId } from './game/champions';
+import { ChampionPaletteId, FighterPaletteId } from './game/types';
 
 // Suppress noisy internal SDK transport retry logs during brief mobile offline blips;
 // real permission and write errors are still explicitly logged via handleFirestoreError.
@@ -217,8 +217,35 @@ export interface PlayerProgressSave {
 
 const HIGH_SCORE_KEY = 'iron_fist_boxing_city_hi';
 const UNLOCKED_CHAMPS_KEY = 'box_city_unlocked_champions_v1';
+const UNLOCKED_SUB_BOSSES_KEY = 'box_city_unlocked_sub_bosses_v1';
+const VS_DEFEATED_CHAMPS_KEY = 'box_city_vs_defeated_champions_v1';
 const VS_WINS_KEY = 'box_city_vs_wins_v1';
 const UPGRADE_LEVELS_KEY = 'box_city_upgrade_levels_v1';
+const PASSED_BOARDS_KEY = 'box_city_passed_boards_v1';
+const EQUIPPED_SUPER_KEY = 'box_city_equipped_super_v1';
+const LAUNCH_CLEAN_RESET_KEY = 'box_city_launch_v1_clean';
+
+/**
+ * One-time launch migration that clears any pre-launch testing progress on
+ * existing devices so Under Dog starts as a brand-new first-time player.
+ * Never wipes progress saved after launch.
+ */
+export function ensureLaunchCleanReset(): void {
+  try {
+    if (localStorage.getItem(LAUNCH_CLEAN_RESET_KEY) === '1') return;
+    localStorage.removeItem(HIGH_SCORE_KEY);
+    localStorage.removeItem(UNLOCKED_CHAMPS_KEY);
+    localStorage.removeItem(UNLOCKED_SUB_BOSSES_KEY);
+    localStorage.removeItem(VS_DEFEATED_CHAMPS_KEY);
+    localStorage.removeItem(VS_WINS_KEY);
+    localStorage.removeItem(UPGRADE_LEVELS_KEY);
+    localStorage.removeItem(PASSED_BOARDS_KEY);
+    localStorage.removeItem(EQUIPPED_SUPER_KEY);
+    localStorage.setItem(LAUNCH_CLEAN_RESET_KEY, '1');
+  } catch {
+    // Ignore storage restrictions
+  }
+}
 
 export function sanitizeUpgradeLevels(raw: unknown): UpgradeLevelsSave {
   if (!raw || typeof raw !== 'object') {
@@ -248,6 +275,7 @@ export function sanitizeChampionList(raw: unknown): ChampionPaletteId[] {
 }
 
 export function loadLocalProgress(): PlayerProgressSave {
+  ensureLaunchCleanReset();
   let highScore = 0;
   let unlockedChampions: ChampionPaletteId[] = [];
   let vsWins = 0;
@@ -282,6 +310,61 @@ export function saveLocalProgress(progress: PlayerProgressSave): void {
     localStorage.setItem(
       UPGRADE_LEVELS_KEY,
       JSON.stringify(sanitizeUpgradeLevels(progress.upgradeLevels))
+    );
+  } catch {
+    // Ignore localStorage failures in restricted frames
+  }
+}
+
+export function sanitizeSubBossList(raw: unknown): FighterPaletteId[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<FighterPaletteId>();
+  for (const item of raw) {
+    if (typeof item === 'string' && isSubBossPaletteId(item)) {
+      seen.add(item);
+    }
+  }
+  return Array.from(seen);
+}
+
+export function loadUnlockedSubBosses(): FighterPaletteId[] {
+  ensureLaunchCleanReset();
+  try {
+    const raw = localStorage.getItem(UNLOCKED_SUB_BOSSES_KEY);
+    if (!raw) return [];
+    return sanitizeSubBossList(JSON.parse(raw));
+  } catch {
+    return [];
+  }
+}
+
+export function saveUnlockedSubBosses(subBosses: FighterPaletteId[]): void {
+  try {
+    localStorage.setItem(
+      UNLOCKED_SUB_BOSSES_KEY,
+      JSON.stringify(sanitizeSubBossList(subBosses))
+    );
+  } catch {
+    // Ignore localStorage failures in restricted frames
+  }
+}
+
+export function loadVsDefeatedChampions(): ChampionPaletteId[] {
+  ensureLaunchCleanReset();
+  try {
+    const raw = localStorage.getItem(VS_DEFEATED_CHAMPS_KEY);
+    if (!raw) return [];
+    return sanitizeChampionList(JSON.parse(raw));
+  } catch {
+    return [];
+  }
+}
+
+export function saveVsDefeatedChampions(champions: ChampionPaletteId[]): void {
+  try {
+    localStorage.setItem(
+      VS_DEFEATED_CHAMPS_KEY,
+      JSON.stringify(sanitizeChampionList(champions))
     );
   } catch {
     // Ignore localStorage failures in restricted frames

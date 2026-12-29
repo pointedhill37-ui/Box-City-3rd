@@ -31,7 +31,6 @@ import {
   getDefeatedOpenChampionCount,
   getDefeatedPreChampCount,
   isFinalBossFighterLocked,
-  isRound8Unlocked,
   isStoryRoundLocked,
   isVsStreetSubBossMatch,
   type VsFighterSpec,
@@ -39,6 +38,7 @@ import {
 import {
   ChampionPaletteId,
   Difficulty,
+  FighterPaletteId,
   GameMode,
   MAX_UPGRADE_LEVEL,
   VsMatchConfig,
@@ -121,6 +121,8 @@ interface TitleScreenProps {
   onStartVsMatch: (cfg: VsMatchConfig) => void;
   vsWins: number;
   unlockedChampions: ChampionPaletteId[];
+  vsUnlockedChampions?: ChampionPaletteId[];
+  unlockedSubBosses?: FighterPaletteId[];
   passedBoards?: number[];
   upgradeLevels: Record<'power' | 'stamina' | 'health', number>;
   highScore: number;
@@ -165,6 +167,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   onStartVsMatch,
   vsWins,
   unlockedChampions,
+  vsUnlockedChampions,
+  unlockedSubBosses = [],
   passedBoards = [],
   upgradeLevels,
   highScore,
@@ -219,9 +223,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [menuOpen]);
 
-  const defeatedOpenCount = getDefeatedOpenChampionCount(unlockedChampions);
-  const defeatedPreChampCount = getDefeatedPreChampCount(unlockedChampions);
-  const round8Unlocked = isRound8Unlocked(unlockedChampions);
+  const effectiveVsUnlocks = vsUnlockedChampions ?? unlockedChampions;
+  const vsDefeatedOpenCount = getDefeatedOpenChampionCount(effectiveVsUnlocks);
+  const vsDefeatedPreChampCount = getDefeatedPreChampCount(effectiveVsUnlocks);
   const effectiveStoryRound = startRound ?? 1;
   const selectedChampion = getChampionByRound(effectiveStoryRound) ?? null;
   const selectedFaction =
@@ -238,7 +242,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     ) ?? VS_OPPONENT_ROSTER[0];
   const activeVsOpponentLocked = isFinalBossFighterLocked(
     activeVsOpponentEntry.spec.palette,
-    unlockedChampions
+    effectiveVsUnlocks,
+    unlockedSubBosses
   );
 
   const isTitleMusicMuted = titleMusicMuted;
@@ -413,7 +418,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     const nextArena =
       overrideArena !== undefined
         ? overrideArena
-        : fighter.round > 0 && !isStoryRoundLocked(fighter.round, unlockedChampions)
+        : fighter.round > 0 && !isStoryRoundLocked(fighter.round, effectiveVsUnlocks)
         ? fighter.round
         : vsConfig.arenaRound;
     return {
@@ -426,13 +431,27 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   };
 
   const handleSelectVsOpponent = (fighter: VsFighterSpec) => {
-    if (isFinalBossFighterLocked(fighter.palette, unlockedChampions)) return;
+    if (
+      isFinalBossFighterLocked(
+        fighter.palette,
+        effectiveVsUnlocks,
+        unlockedSubBosses
+      )
+    )
+      return;
     const nextCfg = buildLockedHeroVsConfig(fighter);
     onChangeVsConfig(nextCfg);
   };
 
   const handleFightVsOpponent = (fighter: VsFighterSpec) => {
-    if (isFinalBossFighterLocked(fighter.palette, unlockedChampions)) return;
+    if (
+      isFinalBossFighterLocked(
+        fighter.palette,
+        effectiveVsUnlocks,
+        unlockedSubBosses
+      )
+    )
+      return;
     const nextCfg = buildLockedHeroVsConfig(fighter);
     onChangeVsConfig(nextCfg);
     onStartVsMatch(nextCfg);
@@ -513,9 +532,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 ·
               </span>
               <span className="text-emerald-400 font-bold tabular-nums whitespace-nowrap">
-                {round8Unlocked
-                  ? `${defeatedPreChampCount}/8 Cleared`
-                  : `${defeatedOpenCount}/7 Cleared`}
+                {unlockedChampions.length}/9 Cleared
               </span>
               {vsWins > 0 ? (
                 <>
@@ -854,7 +871,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           <main className="relative flex-1 min-h-0 w-full overflow-hidden bg-[#05070e]">
             <VsFighterGlobeWheel
               selectedPalette={activeVsOpponentEntry.spec.palette}
-              unlockedChampions={unlockedChampions}
+              unlockedChampions={effectiveVsUnlocks}
+              unlockedSubBosses={unlockedSubBosses}
               filter={vsFilter}
               onSelectOpponent={handleSelectVsOpponent}
               onFightOpponent={handleFightVsOpponent}
@@ -870,7 +888,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               </span>
               <div className="flex items-center gap-1 bg-[#05070e] p-0.5 rounded-lg border border-slate-800">
                 {ROUNDS.map((r) => {
-                  const isLocked = isStoryRoundLocked(r.round, unlockedChampions);
+                  const isLocked = isStoryRoundLocked(r.round, effectiveVsUnlocks);
                   const active = !isLocked && vsConfig.arenaRound === r.round;
                   return (
                     <button
@@ -890,8 +908,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                       title={
                         isLocked
                           ? r.round === 8
-                            ? `Locked — Beat all 7 Champions in Story Mode (${defeatedOpenCount}/7)`
-                            : `Locked — Beat all 7 Champions & The Greatest in Story Mode (${defeatedPreChampCount}/8)`
+                            ? `Locked — Beat all 7 Champions in VS or Story Mode (${vsDefeatedOpenCount}/7)`
+                            : `Locked — Beat all 7 Champions & The Greatest in VS or Story Mode (${vsDefeatedPreChampCount}/8)`
                           : r.shortLabel
                       }
                       className={`min-h-[32px] min-w-[28px] px-1.5 rounded font-arcade text-xs font-bold transition-colors flex items-center justify-center ${

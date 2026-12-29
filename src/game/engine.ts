@@ -932,6 +932,10 @@ export class BoxingGameEngine {
     roundNumber: number,
     championPalette: ChampionPaletteId
   ) => void;
+  private onSubBossDefeated?: (
+    roundNumber: number,
+    subBossPalette: FighterPaletteId
+  ) => void;
   private onBoardPassed?: (stageNumber: number) => void;
   private bodyBlastUnlocked = true;
   private unlockedChampions: ChampionPaletteId[] = [];
@@ -1348,12 +1352,17 @@ export class BoxingGameEngine {
       roundNumber: number,
       championPalette: ChampionPaletteId
     ) => void;
+    onSubBossDefeated?: (
+      roundNumber: number,
+      subBossPalette: FighterPaletteId
+    ) => void;
     onBoardPassed?: (stageNumber: number) => void;
   }) {
     this.onStageClear = callbacks.onStageClear;
     this.onVictory = callbacks.onVictory;
     this.onGameOver = callbacks.onGameOver;
     this.onChampionDefeated = callbacks.onChampionDefeated;
+    this.onSubBossDefeated = callbacks.onSubBossDefeated;
     this.onBoardPassed = callbacks.onBoardPassed;
     ensureImpactSpraySpritesLoaded();
     this.player = this.createPlayer();
@@ -4291,6 +4300,7 @@ export class BoxingGameEngine {
 
       if (!opp.isBoss && this.isSubBossPalette(opp.palette)) {
         this.score += 750;
+        this.onSubBossDefeated?.(stage.stageNumber, opp.palette);
         this.showAnnouncement('SUB-BOSS DEFEATED!', 2.9);
         this.beginPostFightTransition('sub_boss_next');
         return;
@@ -9409,6 +9419,17 @@ export class BoxingGameEngine {
           wave.enemies.some((e) => this.isSubBossPalette(e.palette));
         if (isSubBossWave) {
           const wasTwinWave = wave.enemies.some((e) => e.palette === 'twin_guard');
+          if (this.mode === 'STORY') {
+            const defeatedSubPalettes = new Set<FighterPaletteId>();
+            for (const enemySpec of wave.enemies) {
+              if (this.isSubBossPalette(enemySpec.palette)) {
+                defeatedSubPalettes.add(enemySpec.palette);
+              }
+            }
+            for (const subPalette of defeatedSubPalettes) {
+              this.onSubBossDefeated?.(stage.stageNumber, subPalette);
+            }
+          }
           this.player.state = 'victory';
           this.player.animTimer = 0;
           this.player.vx = 0;

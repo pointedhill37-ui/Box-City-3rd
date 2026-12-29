@@ -4,16 +4,23 @@ import { KipLoadingScreen } from './components/LoadingScreen';
 import { StoryIntroCutscene } from './components/StoryIntroCutscene';
 import { TitleScreen } from './components/TitleScreen';
 import {
+  ensureLaunchCleanReset,
   isCloudSaveAuthorized,
   loadCloudProgress,
   loadLocalProgress,
+  loadUnlockedSubBosses,
+  loadVsDefeatedChampions,
   mergeProgress,
   type PlayerProgressSave,
   progressEquals,
   resetCloudStoryProgress,
   resetCloudUpgrades,
+  sanitizeChampionList,
+  sanitizeSubBossList,
   saveCloudProgress,
   saveLocalProgress,
+  saveUnlockedSubBosses,
+  saveVsDefeatedChampions,
   signInWithGoogle,
   signOutCloud,
   subscribeToAuth,
@@ -22,13 +29,19 @@ import {
 import { arcadeAudio, getBgmTrackForRound } from './game/audio';
 import {
   getChampionByRound,
+  getSubBossesForStoryChampions,
+  isChampionPaletteId,
   isFinalBossFighterLocked,
+  isRound8Unlocked,
+  isRound9Unlocked,
   isStoryRoundLocked,
+  isSubBossPaletteId,
   isVsStreetSubBossMatch,
 } from './game/champions';
 import {
   ChampionPaletteId,
   Difficulty,
+  FighterPaletteId,
   GameMode,
   GamePhase,
   MAX_UPGRADE_LEVEL,
@@ -58,6 +71,7 @@ const GameCanvas = lazy(() =>
 const PASSED_BOARDS_STORAGE_KEY = 'box_city_passed_boards_v1';
 
 function loadPassedBoards(): number[] {
+  ensureLaunchCleanReset();
   try {
     const raw = localStorage.getItem(PASSED_BOARDS_STORAGE_KEY);
     if (!raw) return [];
@@ -112,6 +126,45 @@ export default function App() {
   useEffect(() => {
     progressRef.current = progress;
   }, [progress]);
+
+  // Champions defeated in Versus Mode unlock The Greatest & The Champ in VS Mode ONLY
+  // (never unlocking Story Mode gyms, Super Punches, or Cornerman upgrades).
+  const [vsDefeatedChampions, setVsDefeatedChampions] = useState<
+    ChampionPaletteId[]
+  >(() => loadVsDefeatedChampions());
+  const vsDefeatedChampionsRef = useRef<ChampionPaletteId[]>(vsDefeatedChampions);
+  useEffect(() => {
+    vsDefeatedChampionsRef.current = vsDefeatedChampions;
+  }, [vsDefeatedChampions]);
+
+  const vsUnlockedChampions = sanitizeChampionList([
+    ...progress.unlockedChampions,
+    ...vsDefeatedChampions,
+  ]);
+  const vsUnlockedChampionsRef = useRef<ChampionPaletteId[]>(vsUnlockedChampions);
+  useEffect(() => {
+    vsUnlockedChampionsRef.current = vsUnlockedChampions;
+  }, [vsUnlockedChampions]);
+
+  // Sub-bosses unlock in Versus Mode strictly by defeating them in Story Mode.
+  const [storyDefeatedSubBosses, setStoryDefeatedSubBosses] = useState<
+    FighterPaletteId[]
+  >(() => loadUnlockedSubBosses());
+  const storyDefeatedSubBossesRef = useRef<FighterPaletteId[]>(
+    storyDefeatedSubBosses
+  );
+  useEffect(() => {
+    storyDefeatedSubBossesRef.current = storyDefeatedSubBosses;
+  }, [storyDefeatedSubBosses]);
+
+  const unlockedSubBosses = sanitizeSubBossList([
+    ...storyDefeatedSubBosses,
+    ...getSubBossesForStoryChampions(progress.unlockedChampions),
+  ]);
+  const unlockedSubBossesRef = useRef<FighterPaletteId[]>(unlockedSubBosses);
+  useEffect(() => {
+    unlockedSubBossesRef.current = unlockedSubBosses;
+  }, [unlockedSubBosses]);
 
   const [user, setUser] = useState<User | null>(null);
   const [cloudStatus, setCloudStatus] = useState<
@@ -297,14 +350,19 @@ export default function App() {
   }, [activeStoryRound, startAtChampion]);
 
   const handleStartVsMatch = useCallback((config: VsMatchConfig) => {
-    const champs = progressRef.current.unlockedChampions;
+    const champs = vsUnlockedChampionsRef.current;
+    const subBosses = unlockedSubBossesRef.current;
     const lockedHeroConfig: VsMatchConfig = {
       ...config,
       playerPalette: 'hero',
       playerName: 'UNDER DOG',
     };
     if (
-      isFinalBossFighterLocked(lockedHeroConfig.opponentPalette, champs) ||
+      isFinalBossFighterLocked(
+        lockedHeroConfig.opponentPalette,
+        champs,
+        subBosses
+      ) ||
       isStoryRoundLocked(lockedHeroConfig.arenaRound, champs)
     ) {
       return;
@@ -403,14 +461,18 @@ export default function App() {
     setSelectedStartRound(null);
     setStartAtChampion(false);
     setPassedBoards([]);
+    setVsDefeatedChampions([]);
+    saveVsDefeatedChampions([]);
+    setStoryDefeatedSubBosses([]);
+    saveUnlockedSubBosses([]);
     setVsConfig((prev) => ({
       ...prev,
       playerPalette: 'hero',
       playerName: 'UNDER DOG',
-      opponentPalette: isFinalBossFighterLocked(prev.opponentPalette, [])
+      opponentPalette: isFinalBossFighterLocked(prev.opponentPalette, [], [])
         ? 'champ_joe'
         : prev.opponentPalette,
-      opponentName: isFinalBossFighterLocked(prev.opponentPalette, [])
+      opponentName: isFinalBossFighterLocked(prev.opponentPalette, [], [])
         ? 'SMOKE'
         : prev.opponentName,
       arenaRound: isStoryRoundLocked(prev.arenaRound, []) ? 1 : prev.arenaRound,
@@ -489,8 +551,22 @@ export default function App() {
     [syncProgressToCloud, user]
   );
 
+  const handleUnlockSubBoss = useCallback((subBossPalette: FighterPaletteId) => {
+    if (!isSubBossPaletteId(subBossPalette)) return false;
+    const prev = storyDefeatedSubBossesRef.current;
+    if (prev.includes(subBossPalette)) return false;
+    const next = sanitizeSubBossList([...prev, subBossPalette]);
+    storyDefeatedSubBossesRef.current = next;
+    setStoryDefeatedSubBosses(next);
+    saveUnlockedSubBosses(next);
+    return true;
+  }, []);
+
   const handleVsWin = useCallback(
-    (score: number) => {
+    (
+      score: number,
+      opponentPalette?: FighterPaletteId
+    ): 'greatest' | 'champ' | null => {
       const current = progressRef.current;
       const next: PlayerProgressSave = {
         ...current,
@@ -500,6 +576,37 @@ export default function App() {
       saveLocalProgress(next);
       setProgress(next);
       void syncProgressToCloud(user, next);
+
+      // Record Champion victories in Versus Mode separately so beating all 7 open Champions
+      // unlocks The Greatest (and beating all 8 unlocks The Champ) in VS Mode without
+      // granting Story Mode Super Punches, upgrades, or Story gym unlocks.
+      if (opponentPalette && isChampionPaletteId(opponentPalette)) {
+        const prevVsDefeated = vsDefeatedChampionsRef.current;
+        const prevVsUnlocks = sanitizeChampionList([
+          ...current.unlockedChampions,
+          ...prevVsDefeated,
+        ]);
+        const nextVsDefeated = prevVsDefeated.includes(opponentPalette)
+          ? prevVsDefeated
+          : sanitizeChampionList([...prevVsDefeated, opponentPalette]);
+        if (nextVsDefeated !== prevVsDefeated) {
+          vsDefeatedChampionsRef.current = nextVsDefeated;
+          setVsDefeatedChampions(nextVsDefeated);
+          saveVsDefeatedChampions(nextVsDefeated);
+        }
+        const nextVsUnlocks = sanitizeChampionList([
+          ...current.unlockedChampions,
+          ...nextVsDefeated,
+        ]);
+        vsUnlockedChampionsRef.current = nextVsUnlocks;
+        if (!isRound9Unlocked(prevVsUnlocks) && isRound9Unlocked(nextVsUnlocks)) {
+          return 'champ';
+        }
+        if (!isRound8Unlocked(prevVsUnlocks) && isRound8Unlocked(nextVsUnlocks)) {
+          return 'greatest';
+        }
+      }
+      return null;
     },
     [syncProgressToCloud, user]
   );
@@ -534,6 +641,8 @@ export default function App() {
         onStartVsMatch={handleStartVsMatch}
         vsWins={progress.vsWins}
         unlockedChampions={progress.unlockedChampions}
+        vsUnlockedChampions={vsUnlockedChampions}
+        unlockedSubBosses={unlockedSubBosses}
         passedBoards={effectivePassedBoards}
         upgradeLevels={progress.upgradeLevels}
         highScore={progress.highScore}
@@ -578,6 +687,7 @@ export default function App() {
         onUpdateHighScore={handleUpdateHighScore}
         onPersistSnapshot={handlePersistSnapshot}
         onUnlockChampion={handleUnlockChampion}
+        onUnlockSubBoss={handleUnlockSubBoss}
         onBoardPassed={handleBoardPassed}
         onVsWin={handleVsWin}
         runKey={runKey}

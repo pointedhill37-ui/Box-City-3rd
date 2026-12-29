@@ -399,9 +399,9 @@ export function getSuperPunchByChampion(
   );
 }
 
-// Unlocked for testing: give Under Dog all 10 Super Punches immediately so every
-// fighter weakness and special punch can be tested after resetting progress.
-export const UNLOCK_ALL_SUPER_PUNCHES_FOR_TESTING = true;
+// Production launch mode: Under Dog starts with only Right Cross; all 9 Champion
+// Super Punches stay locked until each Champion is defeated in Story Mode.
+export const UNLOCK_ALL_SUPER_PUNCHES_FOR_TESTING = false;
 
 export function getUnlockedSuperPunches(
   unlockedChampions: ChampionPaletteId[]

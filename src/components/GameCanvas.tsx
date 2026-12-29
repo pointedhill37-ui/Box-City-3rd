@@ -85,8 +85,12 @@ interface GameCanvasProps {
   onUpdateHighScore: (score: number) => void;
   onPersistSnapshot: (score: number) => void;
   onUnlockChampion: (championPalette: ChampionPaletteId) => boolean;
+  onUnlockSubBoss?: (subBossPalette: FighterPaletteId) => boolean;
   onBoardPassed?: (stageNumber: number) => void;
-  onVsWin: (score: number) => void;
+  onVsWin: (
+    score: number,
+    opponentPalette?: FighterPaletteId
+  ) => 'greatest' | 'champ' | null | void;
   runKey: number;
 }
 
@@ -214,6 +218,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   onUpdateHighScore,
   onPersistSnapshot,
   onUnlockChampion,
+  onUnlockSubBoss,
   onBoardPassed,
   onVsWin,
   runKey,
@@ -244,6 +249,9 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   const hasGamepadRef = useRef(false);
   const [newlyUnlockedChamp, setNewlyUnlockedChamp] =
     useState<ChampionPaletteId | null>(null);
+  const [vsEndgameUnlock, setVsEndgameUnlock] = useState<
+    'greatest' | 'champ' | null
+  >(null);
   const bodyBlastUnlockedRef = useRef(bodyBlastUnlocked);
   bodyBlastUnlockedRef.current = bodyBlastUnlocked;
   const unlockedChampionsRef = useRef(unlockedChampions);
@@ -690,12 +698,14 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   const callbacksRef = useRef({
     onPersistSnapshot,
     onUnlockChampion,
+    onUnlockSubBoss,
     onBoardPassed,
     onVsWin,
   });
   callbacksRef.current = {
     onPersistSnapshot,
     onUnlockChampion,
+    onUnlockSubBoss,
     onBoardPassed,
     onVsWin,
   };
@@ -777,6 +787,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     postComicLoadSeqRef.current += 1;
     setPostFightComicLoading(false);
     setNewlyUnlockedChamp(null);
+    setVsEndgameUnlock(null);
     setPostFightComicPhase('hidden');
     setPostFightComicKind(null);
     setPostFightNextPhase(null);
@@ -807,7 +818,13 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       },
       onVictory: () => {
         if (vsConfig) {
-          callbacksRef.current.onVsWin(engine.score);
+          const unlockedEndgame = callbacksRef.current.onVsWin(
+            engine.score,
+            vsConfig.opponentPalette
+          );
+          if (unlockedEndgame) {
+            setVsEndgameUnlock(unlockedEndgame);
+          }
           // Versus Mode skips Story Mode comic cutscenes and fades smoothly into the Victory menu
           transitionToMenuPhase('VICTORY');
           return;
@@ -879,10 +896,17 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         }
       },
       onChampionDefeated: (_roundNumber, championPalette) => {
+        // Super Punches & Story Mode progression are strictly Story Mode only.
+        if (vsConfig) return;
         const unlockedNow = callbacksRef.current.onUnlockChampion(championPalette);
         if (unlockedNow) {
           setNewlyUnlockedChamp(championPalette);
         }
+      },
+      onSubBossDefeated: (_roundNumber, subBossPalette) => {
+        // Sub-bosses unlock for VS Mode strictly by defeating them in Story Mode.
+        if (vsConfig) return;
+        callbacksRef.current.onUnlockSubBoss?.(subBossPalette);
       },
       onBoardPassed: (stageNumber) => {
         callbacksRef.current.onBoardPassed?.(stageNumber);
@@ -1605,6 +1629,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     const engine = engineRef.current;
     if (!engine) return;
     setNewlyUnlockedChamp(null);
+    setVsEndgameUnlock(null);
     const restartRound = vsConfig ? vsConfig.arenaRound : hud.stageNumber;
     engine.resetRun(
       difficulty,
@@ -2441,9 +2466,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
                         SPECIAL PUNCH EARNED!
                       </div>
                       <div className="font-arcade text-xs font-bold text-white truncate">
-                        {newlyUnlockedChamp === 'champ_greatest'
-                          ? `${getVsFighterSpec(newlyUnlockedChamp).name} beaten (${defeatedPreChampCount}/8 completed)`
-                          : `${getVsFighterSpec(newlyUnlockedChamp).name} beaten (${defeatedOpenCount}/7 open)`}
+                        {`${getVsFighterSpec(newlyUnlockedChamp).name} beaten (${unlockedChampions.length}/9 Champions)`}
                       </div>
                     </div>
                   </div>
@@ -3233,7 +3256,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
                 ? 'Tape up your hands and jump right back into the fight for a rematch!'
                 : 'Tape up your hands and get back in the street.'}
             </p>
-            {newlyUnlockedChamp && phase === 'VICTORY' ? (
+            {newlyUnlockedChamp && phase === 'VICTORY' && hud.mode === 'STORY' ? (
               <div className="mb-4 flex items-center gap-3 rounded-lg border border-amber-400/70 bg-amber-500/15 px-3 py-2.5 text-left">
                 <img
                   src={`/assets/sprites/heads/${newlyUnlockedChamp}.png?v=2`}
@@ -3249,6 +3272,38 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
                   </div>
                 </div>
               </div>
+            ) : null}
+            {vsEndgameUnlock && phase === 'VICTORY' && hud.mode === 'VS' ? (
+              <div className="mb-4 flex items-center gap-3 rounded-lg border border-amber-400/70 bg-amber-500/15 px-3 py-2.5 text-left">
+                <img
+                  src={`/assets/sprites/heads/${
+                    vsEndgameUnlock === 'greatest'
+                      ? 'champ_greatest'
+                      : 'champ_champ'
+                  }.png?v=2`}
+                  alt={
+                    vsEndgameUnlock === 'greatest'
+                      ? 'THE GREATEST'
+                      : 'THE CHAMP'
+                  }
+                  className="w-10 h-10 object-contain shrink-0 [image-rendering:pixelated]"
+                />
+                <div className="min-w-0">
+                  <div className="font-pixel text-[10px] text-amber-300">
+                    VERSUS MODE UNLOCKED!
+                  </div>
+                  <div className="font-arcade text-sm font-bold text-white">
+                    {vsEndgameUnlock === 'greatest'
+                      ? 'THE GREATEST is now open in VS Mode!'
+                      : 'THE CHAMP is now open in VS Mode!'}
+                  </div>
+                </div>
+              </div>
+            ) : null}
+            {phase === 'VICTORY' && hud.mode === 'VS' ? (
+              <p className="font-arcade text-xs text-slate-400 mb-3">
+                Play Story Mode to earn Super Punches &amp; Power / Stamina / Chin upgrades.
+              </p>
             ) : null}
             <div className="bg-[#0b0e18] border border-slate-800 rounded-lg p-3 mb-4">
               <div className="text-xs font-arcade text-slate-400">

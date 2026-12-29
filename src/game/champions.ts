@@ -219,8 +219,26 @@ const CHAMPION_PALETTE_SET = new Set<string>(
   CHAMPION_ROSTER.map((c) => c.palette)
 );
 
+const SUB_BOSS_PALETTE_SET = new Set<string>(
+  SUB_BOSS_ROSTER.map((s) => s.palette)
+);
+
 export function isChampionPaletteId(val: string): val is ChampionPaletteId {
   return CHAMPION_PALETTE_SET.has(val);
+}
+
+export function isSubBossPaletteId(val: string): val is FighterPaletteId {
+  return SUB_BOSS_PALETTE_SET.has(val);
+}
+
+export function getSubBossesForStoryChampions(
+  storyUnlockedChampions: ChampionPaletteId[]
+): FighterPaletteId[] {
+  const champSet = new Set<string>(storyUnlockedChampions);
+  return SUB_BOSS_ROSTER.filter((sub) => {
+    const champ = CHAMPION_ROSTER.find((c) => c.round === sub.round);
+    return Boolean(champ && champSet.has(champ.palette));
+  }).map((sub) => sub.palette);
 }
 
 export function isOutdoorStreetSubBoss(palette: FighterPaletteId): boolean {
@@ -311,9 +329,9 @@ export function getRemainingPreChampRounds(
   );
 }
 
-// Unlocked for testing: all 9 Levels (including Level 8 Coliseum / The Greatest
-// and Level 9 The Champ / White Tiger) and all fighters are open immediately.
-export const LOCK_ENDGAME_CHAMPIONS = false;
+// Production launch mode: the 7 open Champions are unlocked immediately in Story & VS Mode,
+// while Level 8 (The Greatest) and Level 9 (The Champ / White Tiger) stay locked until earned.
+export const LOCK_ENDGAME_CHAMPIONS = true;
 export const LOCK_ROUND_9_UNTIL_ALL_8_CLEARED = LOCK_ENDGAME_CHAMPIONS;
 
 export function isRound8Unlocked(
@@ -341,13 +359,18 @@ export function isStoryRoundLocked(
 
 export function isFinalBossFighterLocked(
   palette: FighterPaletteId,
-  defeatedChampions: ChampionPaletteId[]
+  defeatedChampions: ChampionPaletteId[],
+  unlockedSubBosses: FighterPaletteId[] = []
 ): boolean {
   if (palette === 'champ_greatest') {
     return !isRound8Unlocked(defeatedChampions);
   }
-  if (palette === 'champ_champ' || palette === 'white_tiger') {
+  if (palette === 'champ_champ') {
     return !isRound9Unlocked(defeatedChampions);
+  }
+  if (isSubBossPaletteId(palette)) {
+    if (!LOCK_ENDGAME_CHAMPIONS) return false;
+    return !unlockedSubBosses.includes(palette);
   }
   return false;
 }

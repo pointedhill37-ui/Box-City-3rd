@@ -508,7 +508,7 @@ export const HintsModal: React.FC<HintsModalProps> = ({
                         </div>
                         <p className="font-arcade text-xs text-slate-300 leading-snug">
                           Full animated punch sprite frame sheets, attack ranges, and
-                          counters for all 9 Champions and 6 Sub-Bosses.
+                          counters for all 9 Champions and 7 Sub-Bosses.
                         </p>
                       </button>
 

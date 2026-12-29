@@ -26,6 +26,7 @@ import {
   subscribeToAuth,
   ZERO_UPGRADE_LEVELS,
 } from './firebase';
+import { initH5GameAds, triggerPostMatchAdBreak } from './game/ads';
 import { arcadeAudio, getBgmTrackForRound } from './game/audio';
 import {
   getChampionByRound,
@@ -173,6 +174,11 @@ export default function App() {
   const [authError, setAuthError] = useState<string | null>(null);
 
   const cloudAuthorized = isCloudSaveAuthorized(user);
+
+  // Initialize Google AdSense / H5 Games Ad Placement API safely on mount
+  useEffect(() => {
+    initH5GameAds();
+  }, []);
 
   // Quietly warm the gameplay bundle after the title menu is up so entering a fight is instant
   useEffect(() => {
@@ -422,6 +428,7 @@ export default function App() {
       setTitleMode('STORY');
       setTitleMenuView('STORY');
       setPhase('TITLE_MENU');
+      triggerPostMatchAdBreak('post_match_menu');
     },
     [activeStoryRound, syncProgressToCloud, user]
   );

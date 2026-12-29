@@ -247,14 +247,36 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   );
 
   const isTitleMusicMuted = titleMusicMuted;
+  const [titleMusicAwaitingUnlock, setTitleMusicAwaitingUnlock] =
+    useState<boolean>(() => arcadeAudio.isTitleMusicAwaitingUnlock());
+
+  useEffect(() => {
+    const sync = () => {
+      setTitleMusicAwaitingUnlock(arcadeAudio.isTitleMusicAwaitingUnlock());
+    };
+    sync();
+    return arcadeAudio.subscribeTitleMusicState(sync);
+  }, []);
 
   const handleToggleTitleMusic = () => {
+    // If browser autoplay is currently blocking title audio, tapping the music
+    // button should immediately unlock and start playback rather than muting it.
+    if (!titleMusicMuted && arcadeAudio.isTitleMusicAwaitingUnlock()) {
+      arcadeAudio.unlock();
+      arcadeAudio.startTitleMusic();
+      setTitleMusicAwaitingUnlock(arcadeAudio.isTitleMusicAwaitingUnlock());
+      return;
+    }
     setTitleMusicMuted((prev) => {
       const next = !prev;
       try {
         window.localStorage.setItem('box_city_title_music_muted', next ? '1' : '0');
       } catch {
         // Ignore storage errors
+      }
+      if (!next) {
+        arcadeAudio.unlock();
+        arcadeAudio.startTitleMusic();
       }
       return next;
     });
@@ -267,6 +289,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       return;
     }
     arcadeAudio.startTitleMusic();
+    setTitleMusicAwaitingUnlock(arcadeAudio.isTitleMusicAwaitingUnlock());
     return () => {
       arcadeAudio.stopTitleMusic(0.25);
     };
@@ -469,20 +492,32 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
 
   const userFirstName = user?.displayName?.split(' ')[0] || 'Player';
 
+  const showTapForMusic = !isTitleMusicMuted && titleMusicAwaitingUnlock;
+
   const musicButton = (
     <button
       type="button"
       onClick={handleToggleTitleMusic}
       aria-pressed={isTitleMusicMuted}
       aria-label={
-        isTitleMusicMuted ? 'Unmute title screen music' : 'Mute title screen music'
+        showTapForMusic
+          ? 'Tap to enable title screen music'
+          : isTitleMusicMuted
+          ? 'Unmute title screen music'
+          : 'Mute title screen music'
       }
       title={
-        isTitleMusicMuted ? 'Unmute title screen music' : 'Mute title screen music'
+        showTapForMusic
+          ? 'Tap to enable title screen music'
+          : isTitleMusicMuted
+          ? 'Unmute title screen music'
+          : 'Mute title screen music'
       }
       className={`min-h-[36px] px-2.5 flex items-center gap-1.5 rounded-lg border font-arcade text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
         isTitleMusicMuted
           ? 'bg-slate-800/90 border-slate-700 text-slate-400 hover:bg-slate-700 hover:text-slate-200'
+          : showTapForMusic
+          ? 'bg-amber-500/25 border-amber-400 text-amber-200 hover:bg-amber-500/35 animate-pulse'
           : 'bg-amber-500/15 border-amber-400/50 text-amber-300 hover:bg-amber-500/25'
       }`}
     >
@@ -491,8 +526,12 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       ) : (
         <Music className="w-3.5 h-3.5 shrink-0" />
       )}
-      <span className="hidden sm:inline">
-        {isTitleMusicMuted ? 'MUSIC OFF' : 'MUSIC ON'}
+      <span className={showTapForMusic ? 'inline' : 'hidden sm:inline'}>
+        {showTapForMusic
+          ? 'TAP MUSIC'
+          : isTitleMusicMuted
+          ? 'MUSIC OFF'
+          : 'MUSIC ON'}
       </span>
     </button>
   );

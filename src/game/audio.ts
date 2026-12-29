@@ -195,6 +195,7 @@ class ArcadeAudio {
   private titleMusicRawPromise: Promise<ArrayBuffer | null> | null = null;
   private titleMusicDecoded: AudioBuffer | null = null;
   private titleUnlockHandler: (() => void) | null = null;
+  private titleStateListeners = new Set<() => void>();
   private promoVoiceRawBytes: ArrayBuffer | null = null;
   private promoVoiceRawPromise: Promise<ArrayBuffer | null> | null = null;
   private promoVoiceDecoded: AudioBuffer | null = null;
@@ -211,6 +212,29 @@ class ArcadeAudio {
     }
   }
 
+  private notifyTitleMusicState(): void {
+    this.titleStateListeners.forEach((listener) => {
+      try {
+        listener();
+      } catch {
+        // Ignore subscriber errors
+      }
+    });
+  }
+
+  public subscribeTitleMusicState(listener: () => void): () => void {
+    this.titleStateListeners.add(listener);
+    return () => {
+      this.titleStateListeners.delete(listener);
+    };
+  }
+
+  public isTitleMusicAwaitingUnlock(): boolean {
+    if (!this.titleMusicWanted || this.muted || this.bgmPlaying) return false;
+    if (this.titleMusicSource && this.ctx?.state === 'running') return false;
+    return !this.ctx || this.ctx.state !== 'running';
+  }
+
   private fetchTitleMusicBytes(): Promise<ArrayBuffer | null> {
     if (this.titleMusicRawBytes) return Promise.resolve(this.titleMusicRawBytes);
     if (this.titleMusicRawPromise) return this.titleMusicRawPromise;
@@ -220,10 +244,15 @@ class ArcadeAudio {
       .then((buf) => {
         if (buf) {
           this.titleMusicRawBytes = buf;
+        } else {
+          this.titleMusicRawPromise = null;
         }
         return buf;
       })
-      .catch(() => null);
+      .catch(() => {
+        this.titleMusicRawPromise = null;
+        return null;
+      });
     this.titleMusicRawPromise = promise;
     return promise;
   }
@@ -253,10 +282,23 @@ class ArcadeAudio {
     const handler = this.titleUnlockHandler;
     this.titleUnlockHandler = null;
     window.removeEventListener('pointerdown', handler, true);
+    window.removeEventListener('pointerup', handler, true);
     window.removeEventListener('touchstart', handler, true);
     window.removeEventListener('touchend', handler, true);
     window.removeEventListener('keydown', handler, true);
     window.removeEventListener('click', handler, true);
+  }
+
+  private primeSilentGestureUnlock(ctx: AudioContext): void {
+    try {
+      const silent = ctx.createBuffer(1, 1, ctx.sampleRate);
+      const src = ctx.createBufferSource();
+      src.buffer = silent;
+      src.connect(ctx.destination);
+      src.start(0);
+    } catch {
+      // Ignore silent unlock failures
+    }
   }
 
   private bindTitleUnlockListeners(): void {
@@ -264,13 +306,33 @@ class ArcadeAudio {
     const handler = () => {
       if (!this.titleMusicWanted || this.muted) {
         this.removeTitleUnlockListeners();
+        this.notifyTitleMusicState();
         return;
       }
-      this.removeTitleUnlockListeners();
-      this.startTitleMusic();
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      this.primeSilentGestureUnlock(ctx);
+      if (ctx.state === 'running') {
+        this.removeTitleUnlockListeners();
+        this.startTitleMusic();
+        return;
+      }
+      ctx
+        .resume()
+        .then(() => {
+          if (this.titleMusicWanted && !this.muted && ctx.state === 'running') {
+            this.removeTitleUnlockListeners();
+            this.startTitleMusic();
+          }
+          this.notifyTitleMusicState();
+        })
+        .catch(() => {
+          // Keep listeners attached until a browser-accepted gesture unlocks audio
+        });
     };
     this.titleUnlockHandler = handler;
     window.addEventListener('pointerdown', handler, { capture: true, passive: true });
+    window.addEventListener('pointerup', handler, { capture: true, passive: true });
     window.addEventListener('touchstart', handler, { capture: true, passive: true });
     window.addEventListener('touchend', handler, { capture: true, passive: true });
     window.addEventListener('keydown', handler, { capture: true, passive: true });
@@ -283,25 +345,35 @@ class ArcadeAudio {
       this.titleMusicWanted = true;
       if (this.titleMusicSource) {
         if (this.ctx && this.ctx.state === 'suspended') {
+          this.bindTitleUnlockListeners();
           this.ctx
             .resume()
             .then(() => {
-              if (this.ctx?.state !== 'running') {
+              if (this.ctx?.state === 'running') {
+                this.removeTitleUnlockListeners();
+              } else {
                 this.bindTitleUnlockListeners();
               }
+              this.notifyTitleMusicState();
             })
             .catch(() => {
               this.bindTitleUnlockListeners();
+              this.notifyTitleMusicState();
             });
         }
+        this.notifyTitleMusicState();
         return;
       }
 
       const ctx = this.ensureContext();
       if (!ctx) return;
 
-      if (ctx.state === 'suspended') {
+      // Pre-decode the title theme right away so playback starts with zero lag once unlocked
+      void this.getDecodedTitleMusic(ctx);
+
+      if (ctx.state !== 'running') {
         this.bindTitleUnlockListeners();
+        this.notifyTitleMusicState();
         ctx
           .resume()
           .then(() => {
@@ -311,9 +383,11 @@ class ArcadeAudio {
                 this.startTitleMusic();
               }
             }
+            this.notifyTitleMusicState();
           })
           .catch(() => {
             // Wait for first user interaction to unlock autoplay
+            this.notifyTitleMusicState();
           });
         return;
       }
@@ -340,7 +414,7 @@ class ArcadeAudio {
 
         const gain = ctx.createGain();
         gain.gain.setValueAtTime(0.0005, now);
-        gain.gain.linearRampToValueAtTime(TITLE_MENU_TARGET_GAIN, now + 0.85);
+        gain.gain.linearRampToValueAtTime(TITLE_MENU_TARGET_GAIN, now + 0.65);
 
         src.connect(gain);
         gain.connect(this.getOutput(ctx));
@@ -348,6 +422,7 @@ class ArcadeAudio {
 
         this.titleMusicSource = src;
         this.titleMusicGain = gain;
+        this.notifyTitleMusicState();
       };
 
       if (
@@ -372,6 +447,7 @@ class ArcadeAudio {
     this.titleMusicWanted = false;
     this.titleMusicSessionId += 1;
     this.removeTitleUnlockListeners();
+    this.notifyTitleMusicState();
 
     const src = this.titleMusicSource;
     const gain = this.titleMusicGain;
@@ -659,6 +735,19 @@ class ArcadeAudio {
             .webkitAudioContext;
         if (AudioCtx) {
           this.ctx = new AudioCtx();
+          this.ctx.onstatechange = () => {
+            if (
+              this.ctx?.state === 'running' &&
+              this.titleMusicWanted &&
+              !this.muted &&
+              !this.bgmPlaying &&
+              !this.titleMusicSource
+            ) {
+              this.removeTitleUnlockListeners();
+              this.startTitleMusic();
+            }
+            this.notifyTitleMusicState();
+          };
         }
       }
       if (this.ctx && !this.masterGain) {

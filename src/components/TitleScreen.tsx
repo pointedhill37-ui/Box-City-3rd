@@ -8,6 +8,7 @@ import {
   Check,
   Cloud,
   Copy,
+  Download,
   Eye,
   EyeOff,
   Film,
@@ -19,6 +20,7 @@ import {
   Map as MapIcon,
   Menu,
   Music,
+  QrCode,
   RotateCcw,
   Share2,
   Swords,
@@ -64,7 +66,12 @@ import {
 import { KipLoadingScreen } from './LoadingScreen';
 import { PWAInstallButton } from './PWAInstallButton';
 import { TipJarButton } from './TipJarButton';
-import { FACEBOOK_SHARE_URL, PUBLIC_GAME_URL } from '../game/shareLinks';
+import {
+  FACEBOOK_SHARE_URL,
+  PUBLIC_GAME_URL,
+  TIKTOK_SHARE_CAPTION,
+  TIKTOK_UPLOAD_URL,
+} from '../game/shareLinks';
 
 const HintsModal = lazy(() =>
   import('./HintsModal').then((m) => ({ default: m.HintsModal }))
@@ -196,6 +203,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   const [showMapLabels, setShowMapLabels] = useState(true);
   const [vsFilter, setVsFilter] = useState<VsWheelFilter>('all');
   const [copiedLink, setCopiedLink] = useState(false);
+  const [copiedTikTok, setCopiedTikTok] = useState(false);
+  const [qrOpen, setQrOpen] = useState(false);
   const [titleMusicMuted, setTitleMusicMuted] = useState<boolean>(() => {
     try {
       return window.localStorage.getItem('box_city_title_music_muted') === '1';
@@ -431,6 +440,28 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       window.setTimeout(() => setCopiedLink(false), 1800);
     } catch {
       // Ignore clipboard failures in restricted frames
+    }
+  };
+
+  const handleShareTikTok = async () => {
+    try {
+      await navigator.clipboard.writeText(TIKTOK_SHARE_CAPTION);
+      setCopiedTikTok(true);
+      window.setTimeout(() => setCopiedTikTok(false), 2600);
+    } catch {
+      // Ignore clipboard failures in restricted frames
+    }
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: 'Box City – 16-Bit Street Boxing Game',
+          text: TIKTOK_SHARE_CAPTION,
+          url: PUBLIC_GAME_URL,
+        });
+        return;
+      } catch {
+        // User canceled native share or unsupported; user still has caption copied
+      }
     }
   };
 
@@ -1353,6 +1384,46 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   <Share2 className="w-4 h-4 shrink-0" />
                   <span>Share on Facebook</span>
                 </a>
+                <div className="flex gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => void handleShareTikTok()}
+                    className="flex-1 min-h-[42px] px-3 rounded-lg bg-[#111319] hover:bg-[#1b1f2a] text-white border border-pink-500/60 font-arcade text-sm font-bold flex items-center gap-2.5 transition-colors cursor-pointer"
+                  >
+                    {copiedTikTok ? (
+                      <>
+                        <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+                        <span>TikTok Caption Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Share2 className="w-4 h-4 text-cyan-300 shrink-0" />
+                        <span>Share on TikTok</span>
+                      </>
+                    )}
+                  </button>
+                  <a
+                    href={TIKTOK_UPLOAD_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Open TikTok Upload"
+                    title="Open TikTok Upload"
+                    className="min-h-[42px] px-3 rounded-lg bg-pink-600/85 hover:bg-pink-500 text-white font-arcade text-xs font-bold flex items-center justify-center transition-colors whitespace-nowrap"
+                  >
+                    Open
+                  </a>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setQrOpen(true);
+                  }}
+                  className="w-full min-h-[42px] px-3 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-amber-200 font-arcade text-sm font-bold flex items-center gap-2.5 transition-colors cursor-pointer"
+                >
+                  <QrCode className="w-4 h-4 text-amber-300 shrink-0" />
+                  <span>Game QR Code</span>
+                </button>
                 <button
                   type="button"
                   onClick={handleCopyPostLink}
@@ -1465,6 +1536,70 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 <span className="text-emerald-400 font-bold">DODGE / SLIP</span>
                 <span className="text-slate-300">Evade i-Frames · Space</span>
               </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {qrOpen ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Box City QR Code"
+          onClick={() => setQrOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm rounded-xl border border-amber-400/40 bg-[#121624] p-4 shadow-2xl space-y-3"
+          >
+            <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+              <div className="flex items-center gap-2">
+                <QrCode className="w-4 h-4 text-amber-400" />
+                <h2 className="font-pixel text-xs text-amber-400 tracking-wide">
+                  BOX CITY QR CODE
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setQrOpen(false)}
+                aria-label="Close QR Code"
+                className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="rounded-lg overflow-hidden border border-slate-700 bg-black flex items-center justify-center">
+              <img
+                src="/box-city-qr.png"
+                alt="QR code linking directly to kipdigitalarcade.com"
+                className="w-full max-h-[55vh] object-contain"
+              />
+            </div>
+
+            <p className="text-center font-arcade text-xs text-slate-300">
+              Scan with any phone camera to open{' '}
+              <span className="text-sky-400 font-bold">kipdigitalarcade.com</span>
+            </p>
+
+            <div className="grid grid-cols-2 gap-2">
+              <a
+                href="/box-city-qr.png"
+                download="box-city-qr-card.png"
+                className="min-h-[40px] px-3 rounded-lg bg-red-600 hover:bg-red-500 text-white font-arcade text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <Download className="w-3.5 h-3.5 shrink-0" />
+                <span>QR Card PNG</span>
+              </a>
+              <a
+                href="/box-city-qr-clean.png"
+                download="box-city-qr-plain.png"
+                className="min-h-[40px] px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-arcade text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <Download className="w-3.5 h-3.5 shrink-0" />
+                <span>Plain QR PNG</span>
+              </a>
             </div>
           </div>
         </div>

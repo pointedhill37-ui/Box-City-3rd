@@ -20,3 +20,8 @@ export const PUBLIC_GAME_URL = resolvePublicGameUrl();
 export const FACEBOOK_SHARE_URL = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
   PUBLIC_GAME_URL
 )}`;
+
+export const TIKTOK_SHARE_CAPTION = `Play BOX CITY free in your browser — 16-bit street boxing across 9 Championship Levels! ${PUBLIC_GAME_URL} #BoxCity #BoxingGame #RetroGaming #MobileGaming #ArcadeGame`;
+
+export const TIKTOK_UPLOAD_URL = 'https://www.tiktok.com/upload';
+

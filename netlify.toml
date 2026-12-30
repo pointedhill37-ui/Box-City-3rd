@@ -2,6 +2,11 @@
   command = "npm run build"
   publish = "dist"
 
+[build.environment]
+  # Public Firebase web app config (safe in client bundles; access is enforced by Firestore rules & Firebase Auth).
+  # Never store private/server secrets in this file.
+  SECRETS_SCAN_OMIT_PATHS = "firebase-applet-config.json"
+
 [[headers]]
   for = "/sw.js"
   [headers.values]

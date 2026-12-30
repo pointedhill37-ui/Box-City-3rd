@@ -1,15 +1,15 @@
 // Box City PWA Service Worker — fast Cache-First media caching + offline shell support
-const SHELL_CACHE = 'box-city-shell-v3';
-const ASSET_CACHE = 'box-city-assets-v3';
+const SHELL_CACHE = 'box-city-shell-v4';
+const ASSET_CACHE = 'box-city-assets-v4';
 const ACTIVE_CACHES = new Set([SHELL_CACHE, ASSET_CACHE]);
 
 const SHELL_ASSETS = [
   '/',
-  '/manifest.webmanifest?v=3',
+  '/manifest.webmanifest?v=4',
   '/favicon.png?v=3',
-  '/apple-touch-icon.png?v=3',
-  '/pwa-192x192.png?v=3',
-  '/pwa-512x512.png?v=3',
+  '/apple-touch-icon.png?v=4',
+  '/pwa-192x192.png?v=4',
+  '/pwa-512x512.png?v=4',
   '/assets/aistudio/KIP_logo_locked_joystick_buttons_loop_21d7041f.gif',
 ];
 

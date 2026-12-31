@@ -1,6 +1,5 @@
 import React, { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import type { User } from 'firebase/auth';
-import appLogoUrl from '../assets/app-logo.png';
 import boxCitySkyBackdropUrl from '../assets/images/box_city_sky_backdrop_1797789652530.jpg';
 import boxCityFactionsMapUrl from '../assets/images/box_city_factions_map_1797787096125.jpg';
 import {
@@ -82,7 +81,10 @@ const PromoTrailerModal = lazy(() =>
 
 export type TitleMenuView = 'HUB' | 'STORY' | 'VS';
 
-const HUB_IMAGE_URLS: string[] = [appLogoUrl];
+const MAIN_PAGE_POSTER_URL =
+  '/assets/aistudio/Screenshot_20261216_150621_Google_c1147df2.jpg';
+
+const HUB_IMAGE_URLS: string[] = [MAIN_PAGE_POSTER_URL];
 
 const STORY_GLOBE_BASE_URLS: string[] = [
   boxCitySkyBackdropUrl,
@@ -728,12 +730,12 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             </div>
           ) : null}
 
-          {/* Centered Box City Cover Thumbnail with Transparent Story Mode, Versus Mode, and Difficulty Lettering */}
-          <main className="relative flex-1 min-h-0 flex items-center justify-center p-2.5 sm:p-4 overflow-hidden bg-[radial-gradient(ellipse_at_50%_42%,rgba(185,28,28,0.22)_0%,rgba(15,23,42,0.55)_45%,#05070e_82%)]">
-            <div className="relative w-full max-w-[min(95vw,620px)] max-h-[calc(100dvh-76px)] aspect-square rounded-2xl overflow-hidden border-2 border-red-900/70 shadow-[0_24px_72px_rgba(0,0,0,0.94)] bg-[#070a12]">
+          {/* Centered Box City Cover Poster with Transparent Story Mode, Versus Mode, and Difficulty Lettering */}
+          <main className="relative flex-1 min-h-0 flex items-center justify-center p-2 sm:p-3 overflow-hidden bg-[radial-gradient(ellipse_at_50%_42%,rgba(185,28,28,0.22)_0%,rgba(15,23,42,0.55)_45%,#05070e_82%)]">
+            <div className="relative w-full max-w-[min(96vw,calc((100dvh-72px)*1080/1406))] max-h-[calc(100dvh-72px)] aspect-[1080/1406] rounded-2xl overflow-hidden border-2 border-red-900/70 shadow-[0_24px_72px_rgba(0,0,0,0.94)] bg-[#070a12]">
               <img
-                src={appLogoUrl}
-                alt="Box City"
+                src={MAIN_PAGE_POSTER_URL}
+                alt="Box City Mobile Game"
                 draggable={false}
                 className="w-full h-full object-cover select-none"
               />

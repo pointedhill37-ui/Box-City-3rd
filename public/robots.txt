@@ -1,5 +1,11 @@
 User-agent: Mediapartners-Google
 Allow: /
 
+User-agent: facebookexternalhit
+Allow: /
+
+User-agent: Facebot
+Allow: /
+
 User-agent: *
 Allow: /

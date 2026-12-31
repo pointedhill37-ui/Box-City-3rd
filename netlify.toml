@@ -8,6 +8,14 @@
   SECRETS_SCAN_OMIT_PATHS = "firebase-applet-config.json"
 
 [[headers]]
+  for = "/*"
+  [headers.values]
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+[[headers]]
   for = "/sw.js"
   [headers.values]
     Content-Type = "application/javascript; charset=utf-8"
@@ -33,6 +41,18 @@
   for = "/favicon.*"
   [headers.values]
     Cache-Control = "no-cache, must-revalidate"
+
+[[headers]]
+  for = "/box-city-cover-share.jpg"
+  [headers.values]
+    Content-Type = "image/jpeg"
+    Cache-Control = "public, max-age=3600"
+
+[[headers]]
+  for = "/og-share-card.jpg"
+  [headers.values]
+    Content-Type = "image/jpeg"
+    Cache-Control = "public, max-age=3600"
 
 [[headers]]
   for = "/ads.txt"

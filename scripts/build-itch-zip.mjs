@@ -69,8 +69,8 @@ for (const file of textFiles) {
   }
   if (/\.js$/i.test(file)) {
     content = content.replace(
-      /navigator\.serviceWorker\.register\(['"`]\/sw\.js['"`]\)/g,
-      'Promise.resolve()'
+      /navigator\.serviceWorker\.register\(['"`]\/sw\.js['"`](?:\s*,\s*\{[^}]*\})?\)/g,
+      'Promise.reject()'
     );
   }
   content = content.replace(quotedRe, '$1./');
@@ -98,6 +98,8 @@ for (const extra of [
   'sw.js',
   'ads.txt',
   'robots.txt',
+  'google219a1328175f4bf3.html',
+  'box-city-cover-share.jpg',
   'og-logo.png',
   'app-logo.png',
   'gypsy-king-ko-combo-4frame-sheet.png',
@@ -109,7 +111,7 @@ for (const extra of [
 }
 
 const leftoverRootAssets = allBundleText.match(/['"`\(]\/assets\//g) || [];
-const leftoverSw = allBundleText.match(/register\(['"`]\/sw\.js['"`]\)/g) || [];
+const leftoverSw = allBundleText.match(/register\(['"`]\/sw\.js['"`]/g) || [];
 console.log(
   JSON.stringify({
     keptAistudio,
@@ -145,21 +147,23 @@ print(f"Built {zip_path}: {count} files, {size_mb:.2f} MB")
   { stdio: 'inherit' }
 );
 
-// Split into <= 12 MB chunks so browser download works cleanly behind Cloud Run's 32 MB proxy limit
+// Split into <= 8 MB chunks so browser download works cleanly behind Cloud Run's 32 MB proxy limit
 fs.rmSync(DOWNLOADS_DIR, { recursive: true, force: true });
 fs.mkdirSync(DOWNLOADS_DIR, { recursive: true });
 
+const buildStamp = Date.now();
 const zipBuf = fs.readFileSync(TMP_ZIP);
 const parts = [];
 for (let offset = 0, idx = 0; offset < zipBuf.length; offset += CHUNK_BYTES, idx++) {
   const slice = zipBuf.subarray(offset, Math.min(offset + CHUNK_BYTES, zipBuf.length));
   const partName = `box-city-itch.part${idx}.bin`;
   fs.writeFileSync(path.join(DOWNLOADS_DIR, partName), slice);
-  parts.push({ url: `/itch-downloads/${partName}`, bytes: slice.length });
+  parts.push({ url: `/itch-downloads/${partName}?v=${buildStamp}`, bytes: slice.length });
 }
 
 const manifest = {
   filename: 'box-city-itch-html5.zip',
+  builtAt: new Date(buildStamp).toISOString(),
   totalBytes: zipBuf.length,
   parts,
 };

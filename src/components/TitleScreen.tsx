@@ -1144,7 +1144,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-800">
               <div className="flex items-center gap-2">
                 <img
-                  src="/pwa-192x192.png?v=5"
+                  src="/pwa-192x192.png?v=6"
                   alt="Box City"
                   className="w-8 h-8 rounded-full object-cover"
                 />

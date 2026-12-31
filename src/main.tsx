@@ -12,9 +12,14 @@ if (typeof window !== 'undefined') {
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js').catch(() => {
-        // Ignore service worker registration failures in restricted environments
-      });
+      navigator.serviceWorker
+        .register('/sw.js', { updateViaCache: 'none' })
+        .then((reg) => {
+          void reg.update().catch(() => undefined);
+        })
+        .catch(() => {
+          // Ignore service worker registration failures in restricted environments
+        });
     });
   }
 }

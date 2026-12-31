@@ -56,8 +56,19 @@
 
 .animate-boxcity-float-3d {
   animation: boxCityFloat3D 6.8s ease-in-out infinite;
-  transform-style: preserve-3d;
   will-change: transform;
+}
+
+[data-wheel-spinning="true"] .animate-boxcity-float-3d {
+  animation-play-state: paused !important;
+}
+
+[data-wheel-spinning="true"] .vs-wheel-glow {
+  filter: none !important;
+}
+
+[data-wheel-spinning="true"] .vs-wheel-aura {
+  opacity: 0 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

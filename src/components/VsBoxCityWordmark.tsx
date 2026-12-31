@@ -596,10 +596,14 @@ export const VsBoxCityWordmark: React.FC<VsBoxCityWordmarkProps> = React.memo(
       );
     };
 
-    const extrudeIndices = Array.from(
-      { length: spec.extrudeLayers },
-      (_, idx) => spec.extrudeLayers - idx
-    );
+    // Use 4 evenly spaced extrusion slices spanning the full depth (identical solid 3D look at <50% SVG cost)
+    const maxStep = Math.max(1, spec.extrudeLayers);
+    const sliceCount = Math.min(4, maxStep);
+    const extrudeIndices = Array.from({ length: sliceCount }, (_, idx) => {
+      if (sliceCount === 1) return maxStep;
+      const t = 1 - idx / (sliceCount - 1);
+      return Number((1 + t * (maxStep - 1)).toFixed(2));
+    });
 
     return (
       <div
@@ -608,7 +612,7 @@ export const VsBoxCityWordmark: React.FC<VsBoxCityWordmarkProps> = React.memo(
           width: `${widthPx}px`,
           height: `${heightPx}px`,
           contain: 'layout style',
-          animationDelay: `${floatDelaySec.toFixed(2)}s`,
+          animationDelay: focused ? `${floatDelaySec.toFixed(2)}s` : undefined,
           animationPlayState: paused ? 'paused' : 'running',
           filter: locked
             ? 'grayscale(0.88) brightness(0.45)'
@@ -616,7 +620,9 @@ export const VsBoxCityWordmark: React.FC<VsBoxCityWordmarkProps> = React.memo(
             ? `drop-shadow(0 0 18px ${spec.glowColor}88) drop-shadow(0 12px 18px rgba(0,0,0,0.9))`
             : 'none',
         }}
-        className="animate-boxcity-float-3d select-none pointer-events-none"
+        className={`${focused ? 'animate-boxcity-float-3d' : ''} ${
+          focused && !locked ? 'vs-wheel-glow' : ''
+        } select-none pointer-events-none`}
       >
         <svg
           viewBox="0 0 520 290"
@@ -1017,14 +1023,14 @@ export const VsBoxCityWordmark: React.FC<VsBoxCityWordmarkProps> = React.memo(
             )}
 
             {/* True Multi-Slice 3D Extrusion Depth Stack */}
-            {extrudeIndices.map((step) =>
+            {extrudeIndices.map((step, i) =>
               renderTextContent(
-                step === spec.extrudeLayers ? spec.extrudeEdgeColor : spec.extrudeColor,
+                i === 0 ? spec.extrudeEdgeColor : spec.extrudeColor,
                 spec.extrudeEdgeColor,
-                step === spec.extrudeLayers ? spec.strokeWidth + 4 : spec.strokeWidth + 1,
+                i === 0 ? spec.strokeWidth + 4.5 : spec.strokeWidth + 2.5,
                 step * spec.extrudeDx,
                 step * spec.extrudeDy,
-                `ext-${step}`
+                `ext-${i}`
               )
             )}
 
@@ -1115,10 +1121,12 @@ export const VsFighterNameLogo: React.FC<VsFighterNameLogoProps> = React.memo(
 
     const heightPx = Math.round(widthPx * 0.3);
     const extrudeCount = Math.min(8, spec.extrudeLayers);
-    const extrudeIndices = Array.from(
-      { length: extrudeCount },
-      (_, idx) => extrudeCount - idx
-    );
+    const nameSlices = Math.min(4, Math.max(1, extrudeCount));
+    const extrudeIndices = Array.from({ length: nameSlices }, (_, idx) => {
+      if (nameSlices === 1) return extrudeCount;
+      const t = 1 - idx / (nameSlices - 1);
+      return Number((1 + t * (extrudeCount - 1)).toFixed(2));
+    });
 
     const commonTextStyle: React.CSSProperties = {
       fontFamily: spec.fontFamily,
@@ -1135,7 +1143,7 @@ export const VsFighterNameLogo: React.FC<VsFighterNameLogoProps> = React.memo(
           width: `${widthPx}px`,
           height: `${heightPx}px`,
           contain: 'layout style',
-          animationDelay: `${floatDelaySec.toFixed(2)}s`,
+          animationDelay: focused ? `${floatDelaySec.toFixed(2)}s` : undefined,
           animationPlayState: paused ? 'paused' : 'running',
           filter: locked
             ? 'grayscale(0.88) brightness(0.55)'
@@ -1143,7 +1151,9 @@ export const VsFighterNameLogo: React.FC<VsFighterNameLogoProps> = React.memo(
             ? `drop-shadow(0 0 14px ${spec.glowColor}aa) drop-shadow(0 8px 14px rgba(0,0,0,0.92))`
             : 'none',
         }}
-        className="animate-boxcity-float-3d select-none pointer-events-none"
+        className={`${focused ? 'animate-boxcity-float-3d' : ''} ${
+          focused && !locked ? 'vs-wheel-glow' : ''
+        } select-none pointer-events-none`}
       >
         <svg
           viewBox="0 0 600 180"
@@ -1257,24 +1267,16 @@ export const VsFighterNameLogo: React.FC<VsFighterNameLogoProps> = React.memo(
             )}
 
             {/* Multi-layer 3D Extrusion Depth */}
-            {extrudeIndices.map((step) => (
+            {extrudeIndices.map((step, i) => (
               <text
-                key={`nm-ext-${step}`}
+                key={`nm-ext-${i}`}
                 x={300 + step * spec.extrudeDx * 0.9}
                 y={122 + step * spec.extrudeDy * 0.9}
                 textAnchor="middle"
                 fontSize={fontSize}
-                fill={
-                  step === extrudeCount
-                    ? spec.extrudeEdgeColor
-                    : spec.extrudeColor
-                }
+                fill={i === 0 ? spec.extrudeEdgeColor : spec.extrudeColor}
                 stroke={spec.extrudeEdgeColor}
-                strokeWidth={
-                  step === extrudeCount
-                    ? spec.strokeWidth + 4
-                    : spec.strokeWidth + 1
-                }
+                strokeWidth={i === 0 ? spec.strokeWidth + 4.5 : spec.strokeWidth + 2.5}
                 style={commonTextStyle}
               >
                 {displayText}
@@ -1514,14 +1516,16 @@ export const VsFighterInfoFloat: React.FC<VsFighterInfoFloatProps> = React.memo(
           width: `${widthPx}px`,
           height: `${heightPx}px`,
           contain: 'layout style',
-          animationDelay: `${floatDelaySec.toFixed(2)}s`,
+          animationDelay: focused ? `${floatDelaySec.toFixed(2)}s` : undefined,
           animationPlayState: paused ? 'paused' : 'running',
           filter:
             focused && !paused
               ? 'drop-shadow(0 4px 8px rgba(0,0,0,0.94))'
               : 'none',
         }}
-        className="animate-boxcity-float-3d select-none pointer-events-none"
+        className={`${focused ? 'animate-boxcity-float-3d' : ''} ${
+          focused ? 'vs-wheel-glow' : ''
+        } select-none pointer-events-none`}
       >
         <svg
           viewBox={`0 0 ${viewBoxW} ${viewBoxH}`}

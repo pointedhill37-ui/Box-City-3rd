@@ -82,7 +82,7 @@ const PromoTrailerModal = lazy(() =>
 export type TitleMenuView = 'HUB' | 'STORY' | 'VS';
 
 const MAIN_PAGE_POSTER_URL =
-  '/assets/aistudio/Screenshot_20261216_150621_Google_c1147df2.jpg';
+  '/assets/aistudio/1000006680_a77718a1.jpg';
 
 const HUB_IMAGE_URLS: string[] = [MAIN_PAGE_POSTER_URL];
 
@@ -732,7 +732,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
 
           {/* Centered Box City Cover Poster with Transparent Story Mode, Versus Mode, and Difficulty Lettering */}
           <main className="relative flex-1 min-h-0 flex items-center justify-center p-2 sm:p-3 overflow-hidden bg-[radial-gradient(ellipse_at_50%_42%,rgba(185,28,28,0.22)_0%,rgba(15,23,42,0.55)_45%,#05070e_82%)]">
-            <div className="relative w-full max-w-[min(96vw,calc((100dvh-72px)*1080/1406))] max-h-[calc(100dvh-72px)] aspect-[1080/1406] rounded-2xl overflow-hidden border-2 border-red-900/70 shadow-[0_24px_72px_rgba(0,0,0,0.94)] bg-[#070a12]">
+            <div className="relative w-full max-w-[min(96vw,calc((100dvh-72px)*1080/864))] max-h-[calc(100dvh-72px)] aspect-[1080/864] rounded-2xl overflow-hidden border-2 border-red-900/70 shadow-[0_24px_72px_rgba(0,0,0,0.94)] bg-[#070a12]">
               <img
                 src={MAIN_PAGE_POSTER_URL}
                 alt="Box City Mobile Game"

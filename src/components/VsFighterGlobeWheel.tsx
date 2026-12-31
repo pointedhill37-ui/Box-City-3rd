@@ -1,4 +1,11 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   ArrowLeft,
   Check,
@@ -95,7 +102,7 @@ const FIGHTER_ACCENTS: Record<string, string> = {
 };
 
 /**
- * Per-fighter visual normalization so all 15 realistic dark-comic cutouts share
+ * Per-fighter visual normalization so all realistic dark-comic cutouts share
  * matching heroic scale & clean alignment along the curved globe rim.
  */
 const FIGHTER_SCALE_TUNING: Record<string, { scale: number; sinkPx: number }> = {
@@ -147,6 +154,30 @@ export const VS_OPPONENT_ROSTER: VsOpponentEntry[] = [
 
 export const UNDERDOG_COMIC_URL = '/assets/versus/hero.png';
 
+const SKYLINE_RING_URL = '/assets/versus/vs_city_skyline_ring.png?v=1';
+const ROAD_RING_URL = '/assets/city/globe_road_ring.png?v=1';
+
+let predecodedVsAssets = false;
+function predecodeVsWheelAssets(): void {
+  if (predecodedVsAssets || typeof window === 'undefined') return;
+  predecodedVsAssets = true;
+  const urls = [
+    SKYLINE_RING_URL,
+    ROAD_RING_URL,
+    ...VS_OPPONENT_ROSTER.map((e) => e.imageUrl),
+  ];
+  for (const url of urls) {
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = url;
+    if (typeof img.decode === 'function') {
+      img.decode().catch(() => {
+        // Ignore decode errors for optional/offline images
+      });
+    }
+  }
+}
+
 function normalizeAngle(deg: number): number {
   let a = deg % 360;
   if (a > 180) a -= 360;
@@ -174,6 +205,39 @@ export interface VsFighterGlobeWheelProps {
   compact?: boolean;
   fullScreen?: boolean;
 }
+
+interface WheelGeom {
+  W: number;
+  H: number;
+  globeRadius: number;
+  globeCenterX: number;
+  globeCenterY: number;
+  baseFighterH: number;
+  visualSpreadGain: number;
+  roadRingDiameter: number;
+  roadInnerTopY: number;
+  skylineRingDiameter: number;
+  wmWidth: number;
+  nameWidth: number;
+  rUnderRoad: number;
+  underRoadSpace: number;
+  fullScreen: boolean;
+}
+
+const HIDDEN_TRANSFORM = 'translate3d(-9999px, -9999px, 0)';
+const ORBIT_WRAPPER_STYLE: React.CSSProperties = {
+  position: 'absolute',
+  left: 0,
+  top: 0,
+  willChange: 'transform, opacity',
+};
+const FIGHTER_WRAPPER_STYLE: React.CSSProperties = {
+  position: 'absolute',
+  left: 0,
+  top: 0,
+  transformOrigin: '50% 100%',
+  willChange: 'transform, opacity',
+};
 
 export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
   selectedPalette,
@@ -204,21 +268,32 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
     return idx >= 0 ? idx : 0;
   }, [items, selectedPalette]);
 
-  const [rotationDeg, setRotationDeg] = useState<number>(
-    () => -initialIdx * stepDeg
-  );
-  const [isDragging, setIsDragging] = useState(false);
-  const [isSpinning, setIsSpinning] = useState(false);
+  const [centeredIdx, setCenteredIdx] = useState<number>(initialIdx);
   const [stageSize, setStageSize] = useState<{ w: number; h: number }>({
     w: compact ? 360 : fullScreen ? 960 : 680,
     h: compact ? 300 : fullScreen ? 520 : 455,
   });
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
+  // DOM element refs for zero-rerender 60fps imperative GPU transforms
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const skylineRingRef = useRef<HTMLDivElement | null>(null);
+  const roadRingRef = useRef<HTMLDivElement | null>(null);
+  const wordmarkRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const fighterRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const nameRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const infoRefs = useRef<Array<HTMLDivElement | null>>([]);
+  // Track visibility per slot so off-screen slots skip redundant DOM writes
+  const wmVisRef = useRef<boolean[]>([]);
+  const fgVisRef = useRef<boolean[]>([]);
+  const nmVisRef = useRef<boolean[]>([]);
+  const inVisRef = useRef<boolean[]>([]);
+
   const rotRef = useRef<number>(-initialIdx * stepDeg);
   const targetRotRef = useRef<number>(-initialIdx * stepDeg);
   const velRef = useRef<number>(0); // degrees per second
+  const centeredIdxRef = useRef<number>(initialIdx);
+  const spinningDomRef = useRef<boolean>(false);
   const draggingRef = useRef(false);
   const dragMovedRef = useRef(false);
   const pointerCapturedIdRef = useRef<number | null>(null);
@@ -226,10 +301,10 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
   const lastXRef = useRef(0);
   const samplesRef = useRef<Array<{ angle: number; t: number }>>([]);
   const rafRef = useRef<number | null>(null);
-  const dragFlushRafRef = useRef<number | null>(null);
+  const inputFlushRafRef = useRef<number | null>(null);
+  const wheelSnapTimerRef = useRef<number | null>(null);
   const lastAnimTsRef = useRef<number>(0);
-  const lastWheelSnapRef = useRef<number>(0);
-  const wheelAccumRef = useRef<number>(0);
+
   const itemsRef = useRef(items);
   const stepDegRef = useRef(stepDeg);
   const selectedPaletteRef = useRef(selectedPalette);
@@ -238,15 +313,83 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
   const unlockedRef = useRef(unlockedChampions);
   const unlockedSubBossesRef = useRef(unlockedSubBosses);
   const onSelectRef = useRef(onSelectOpponent);
-  const stageWidthRef = useRef(stageSize.w);
-  const visualSpreadGainRef = useRef(count >= 12 ? 1.42 : count >= 8 ? 1.05 : 0.92);
 
-  useEffect(() => {
-    itemsRef.current = items;
-    stepDegRef.current = stepDeg;
-    visualSpreadGainRef.current =
-      items.length >= 12 ? 1.42 : items.length >= 8 ? 1.05 : 0.92;
-  }, [items, stepDeg]);
+  // Curved Boxing-Ring Globe geometry
+  const geom = useMemo<WheelGeom>(() => {
+    const W = stageSize.w;
+    const H = stageSize.h;
+    const globeRadius = fullScreen
+      ? Math.max(430, Math.min(820, W * 0.68))
+      : Math.max(
+          compact ? 240 : 350,
+          Math.min(compact ? 340 : 560, W * (compact ? 0.74 : 0.6))
+        );
+    const rimTopY = H * (compact ? 0.68 : fullScreen ? 0.72 : 0.68);
+    const globeCenterX = W / 2;
+    const globeCenterY = rimTopY + globeRadius;
+
+    const maxFullScreenH = Math.max(220, rimTopY - 64);
+    const maxFullScreenW = W * (W < 540 ? 0.9 : 0.56);
+    const baseFighterH = fullScreen
+      ? Math.max(
+          185,
+          Math.min(maxFullScreenH / 1.22, maxFullScreenW / 0.94, 510)
+        )
+      : Math.max(
+          compact ? 122 : 176,
+          Math.min(compact ? 158 : 220, H * (compact ? 0.52 : 0.49))
+        );
+
+    const visualSpreadGain = count >= 12 ? 1.42 : count >= 8 ? 1.05 : 0.92;
+    const roadRingDiameter = (globeRadius / 0.9) * 2;
+    const roadInnerTopY = globeCenterY - globeRadius * (473.5 / 540);
+    const skylineRingDiameter = ((globeRadius - 2) / 0.82) * 2;
+
+    const wmWidth = Math.round(
+      Math.max(
+        185,
+        Math.min(520, W * 0.88, baseFighterH * (fullScreen ? 1.54 : 1.42))
+      )
+    );
+    const nameWidth = Math.round(
+      Math.max(
+        150,
+        Math.min(410, W * 0.76, baseFighterH * (fullScreen ? 1.16 : 1.06))
+      )
+    );
+
+    const underRoadTopY = roadInnerTopY + 11;
+    const underRoadSpace = Math.max(44, H - underRoadTopY - 4);
+    const underRoadCenterY = underRoadTopY + underRoadSpace * 0.5;
+    const rUnderRoad = Math.max(80, globeCenterY - underRoadCenterY);
+
+    return {
+      W,
+      H,
+      globeRadius,
+      globeCenterX,
+      globeCenterY,
+      baseFighterH,
+      visualSpreadGain,
+      roadRingDiameter,
+      roadInnerTopY,
+      skylineRingDiameter,
+      wmWidth,
+      nameWidth,
+      rUnderRoad,
+      underRoadSpace,
+      fullScreen,
+    };
+  }, [stageSize.w, stageSize.h, compact, fullScreen, count]);
+
+  const geomRef = useRef<WheelGeom>(geom);
+  geomRef.current = geom;
+  itemsRef.current = items;
+  stepDegRef.current = stepDeg;
+  wordmarkRefs.current.length = items.length;
+  fighterRefs.current.length = items.length;
+  nameRefs.current.length = items.length;
+  infoRefs.current.length = items.length;
 
   useEffect(() => {
     selectedPaletteRef.current = selectedPalette;
@@ -256,8 +399,8 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
   }, [selectedPalette, unlockedChampions, unlockedSubBosses, onSelectOpponent]);
 
   useEffect(() => {
-    stageWidthRef.current = stageSize.w;
-  }, [stageSize.w]);
+    predecodeVsWheelAssets();
+  }, []);
 
   const defeatedSet = useMemo(
     () => new Set<string>([...unlockedChampions, ...unlockedSubBosses]),
@@ -273,7 +416,12 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
     const update = () => {
       const rect = el.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
-        setStageSize({ w: rect.width, h: rect.height });
+        setStageSize((prev) =>
+          Math.abs(prev.w - rect.width) < 0.5 &&
+          Math.abs(prev.h - rect.height) < 0.5
+            ? prev
+            : { w: rect.width, h: rect.height }
+        );
       }
     };
     update();
@@ -293,6 +441,235 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
     const raw = Math.round(-rot / step);
     return ((raw % curItems.length) + curItems.length) % curItems.length;
   }, []);
+
+  const setWheelSpinning = useCallback((spinning: boolean) => {
+    if (spinningDomRef.current === spinning) return;
+    spinningDomRef.current = spinning;
+    const stage = stageRef.current;
+    if (stage) {
+      stage.dataset.wheelSpinning = spinning ? 'true' : 'false';
+    }
+  }, []);
+
+  /**
+   * Direct 60fps GPU-composited DOM update — mutates transform/opacity/zIndex
+   * directly on element refs so spinning triggers ZERO React re-renders per frame.
+   */
+  const applyRotationToDom = useCallback(
+    (rotDeg: number, forceSync = false) => {
+      const g = geomRef.current;
+      const curItems = itemsRef.current;
+      const step = stepDegRef.current;
+      const wheelVisualAngle = rotDeg * g.visualSpreadGain;
+      const ringTransform = `translate3d(${g.globeCenterX.toFixed(
+        1
+      )}px, ${g.globeCenterY.toFixed(
+        1
+      )}px, 0) translate3d(-50%, -50%, 0) rotate(${wheelVisualAngle.toFixed(
+        2
+      )}deg)`;
+
+      if (skylineRingRef.current) {
+        skylineRingRef.current.style.transform = ringTransform;
+      }
+      if (roadRingRef.current) {
+        roadRingRef.current.style.transform = ringTransform;
+      }
+
+      const wmVis = wmVisRef.current;
+      const fgVis = fgVisRef.current;
+      const nmVis = nmVisRef.current;
+      const inVis = inVisRef.current;
+
+      for (let idx = 0; idx < curItems.length; idx++) {
+        const entry = curItems[idx];
+        const rawAngle = normalizeAngle(idx * step + rotDeg);
+        const visualAngle = rawAngle * g.visualSpreadGain;
+        const absVisual = Math.abs(visualAngle);
+
+        const rad = (visualAngle * Math.PI) / 180;
+        const sinRad = Math.sin(rad);
+        const cosRad = Math.cos(rad);
+        const cosFocusBase = Math.max(0, Math.cos(rad * 1.15));
+        const focus20 = cosFocusBase * cosFocusBase;
+        const focus22 = Math.pow(cosFocusBase, 2.2);
+        const fighterFisheye = g.fullScreen
+          ? 0.54 + 0.66 * focus22
+          : 0.56 + 0.78 * focus22;
+        const tuning = FIGHTER_SCALE_TUNING[entry.spec.palette] ?? {
+          scale: 1,
+          sinkPx: 20,
+        };
+        const sink = g.fullScreen
+          ? Math.min(8, tuning.sinkPx * 0.34) * (0.75 + 0.25 * focus22)
+          : tuning.sinkPx * (0.72 + 0.28 * focus22);
+
+        // 1) Background floating BOX CITY wordmark
+        const wmEl = wordmarkRefs.current[idx];
+        if (wmEl) {
+          const isVis = absVisual <= 82;
+          if (isVis) {
+            const norm = Math.min(1, absVisual / 72);
+            const wmFisheye = g.fullScreen
+              ? 0.54 + 0.66 * focus20
+              : 0.56 + 0.78 * focus20;
+            const rWordmark =
+              g.globeRadius +
+              g.baseFighterH * wmFisheye * (g.fullScreen ? 0.93 : 0.96);
+            const wx = g.globeCenterX + sinRad * rWordmark;
+            const rawWy = g.globeCenterY - cosRad * rWordmark;
+            const wmScale = 0.54 + 0.48 * focus20;
+            const minSafeCenterY = Math.max(
+              58,
+              g.wmWidth * 0.56 * wmScale * 0.46 + 18
+            );
+            const wy = Math.max(minSafeCenterY, rawWy);
+            const wmOpacity = Math.max(
+              0.2,
+              (1 - norm * 0.68) * (0.68 + 0.32 * focus20)
+            );
+            const wmTiltZ = visualAngle * 0.72;
+
+            wmEl.style.transform = `translate3d(${wx.toFixed(1)}px, ${wy.toFixed(
+              1
+            )}px, 0) translate3d(-50%, -50%, 0) rotate(${wmTiltZ.toFixed(
+              2
+            )}deg) scale(${wmScale.toFixed(3)})`;
+            wmEl.style.opacity = wmOpacity.toFixed(3);
+            wmEl.style.zIndex = String(Math.round(4 + focus20 * 10));
+            if (forceSync || !wmVis[idx]) {
+              wmEl.style.visibility = 'visible';
+              wmVis[idx] = true;
+            }
+          } else if (forceSync || wmVis[idx] !== false) {
+            wmEl.style.transform = HIDDEN_TRANSFORM;
+            wmEl.style.opacity = '0';
+            wmEl.style.visibility = 'hidden';
+            wmVis[idx] = false;
+          }
+        }
+
+        // 2) Fighter cutout
+        const fgEl = fighterRefs.current[idx];
+        if (fgEl) {
+          const isVis = absVisual <= 84;
+          if (isVis) {
+            const norm = Math.min(1, absVisual / 70);
+            const totalScale = fighterFisheye * tuning.scale;
+            const rAnchor = g.globeRadius - sink;
+            const x = g.globeCenterX + sinRad * rAnchor;
+            const y = g.globeCenterY - cosRad * rAnchor;
+            const opacity = Math.max(0.28, 1 - norm * 0.62);
+            const tiltDeg = visualAngle * 0.52;
+
+            fgEl.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(
+              1
+            )}px, 0) translate3d(-50%, -100%, 0) rotate(${tiltDeg.toFixed(
+              2
+            )}deg) scale(${totalScale.toFixed(3)})`;
+            fgEl.style.opacity = opacity.toFixed(3);
+            fgEl.style.zIndex = String(Math.round(10 + focus22 * 18));
+            if (forceSync || !fgVis[idx]) {
+              fgEl.style.visibility = 'visible';
+              fgEl.style.pointerEvents = 'auto';
+              fgVis[idx] = true;
+            }
+          } else if (forceSync || fgVis[idx] !== false) {
+            fgEl.style.transform = HIDDEN_TRANSFORM;
+            fgEl.style.opacity = '0';
+            fgEl.style.visibility = 'hidden';
+            fgEl.style.pointerEvents = 'none';
+            fgVis[idx] = false;
+          }
+        }
+
+        // 3) Floating fighter name logo over stomach
+        const nmEl = nameRefs.current[idx];
+        if (nmEl) {
+          const isVis = absVisual <= 78;
+          if (isVis) {
+            const norm = Math.min(1, absVisual / 70);
+            const rStomach =
+              g.globeRadius -
+              sink +
+              g.baseFighterH * fighterFisheye * tuning.scale * 0.5;
+            const nx = g.globeCenterX + sinRad * rStomach;
+            const ny = g.globeCenterY - cosRad * rStomach;
+            const nameScale = 0.46 + 0.56 * focus22;
+            const nameOpacity = Math.max(0.22, 1 - norm * 0.72);
+            const nameTiltZ = visualAngle * 0.5;
+
+            nmEl.style.transform = `translate3d(${nx.toFixed(1)}px, ${ny.toFixed(
+              1
+            )}px, 0) translate3d(-50%, -50%, 0) rotate(${nameTiltZ.toFixed(
+              2
+            )}deg) scale(${nameScale.toFixed(3)})`;
+            nmEl.style.opacity = nameOpacity.toFixed(3);
+            nmEl.style.zIndex = String(Math.round(10 + focus22 * 18));
+            if (forceSync || !nmVis[idx]) {
+              nmEl.style.visibility = 'visible';
+              nmVis[idx] = true;
+            }
+          } else if (forceSync || nmVis[idx] !== false) {
+            nmEl.style.transform = HIDDEN_TRANSFORM;
+            nmEl.style.opacity = '0';
+            nmEl.style.visibility = 'hidden';
+            nmVis[idx] = false;
+          }
+        }
+
+        // 4) Under-road info text float
+        const inEl = infoRefs.current[idx];
+        if (inEl) {
+          let isVis = false;
+          if (absVisual <= 58) {
+            const infoFocus = Math.pow(Math.max(0, Math.cos(rad * 1.2)), 2.2);
+            const infoOpacity = Math.max(0, Math.pow(infoFocus, 1.45));
+            if (infoOpacity >= 0.06) {
+              isVis = true;
+              const infoScale = 0.64 + 0.36 * infoFocus;
+              const ix = g.globeCenterX + sinRad * g.rUnderRoad;
+              const iy = g.globeCenterY - cosRad * g.rUnderRoad;
+              const infoTiltZ = visualAngle * 0.34;
+
+              inEl.style.transform = `translate3d(${ix.toFixed(
+                1
+              )}px, ${iy.toFixed(
+                1
+              )}px, 0) translate3d(-50%, -50%, 0) rotate(${infoTiltZ.toFixed(
+                2
+              )}deg) scale(${infoScale.toFixed(3)})`;
+              inEl.style.opacity = infoOpacity.toFixed(3);
+              inEl.style.zIndex = String(Math.round(10 + infoFocus * 18));
+              if (forceSync || !inVis[idx]) {
+                inEl.style.visibility = 'visible';
+                inVis[idx] = true;
+              }
+            }
+          }
+          if (!isVis && (forceSync || inVis[idx] !== false)) {
+            inEl.style.transform = HIDDEN_TRANSFORM;
+            inEl.style.opacity = '0';
+            inEl.style.visibility = 'hidden';
+            inVis[idx] = false;
+          }
+        }
+      }
+
+      // Update React centeredIdx ONLY when crossing into a new fighter slot (at most once per fighter passed)
+      const nextCentered = getIndexForRotation(rotDeg);
+      if (nextCentered !== centeredIdxRef.current) {
+        centeredIdxRef.current = nextCentered;
+        setCenteredIdx(nextCentered);
+      }
+    },
+    [getIndexForRotation]
+  );
+
+  // Sync DOM positions before paint whenever layout/filter/size changes
+  useLayoutEffect(() => {
+    applyRotationToDom(rotRef.current, true);
+  }, [applyRotationToDom, geom, items]);
 
   const commitCenteredFighter = useCallback((idx: number) => {
     const entry = itemsRef.current[idx];
@@ -315,20 +692,25 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
     }
-    if (dragFlushRafRef.current !== null) {
-      cancelAnimationFrame(dragFlushRafRef.current);
-      dragFlushRafRef.current = null;
+    if (inputFlushRafRef.current !== null) {
+      cancelAnimationFrame(inputFlushRafRef.current);
+      inputFlushRafRef.current = null;
+    }
+    if (wheelSnapTimerRef.current !== null) {
+      window.clearTimeout(wheelSnapTimerRef.current);
+      wheelSnapTimerRef.current = null;
     }
   }, []);
 
-  // Story-Mode-matched dt-based momentum & spring settle loop (0% CPU when idle)
+  // dt-based momentum & critically-smooth spring settle loop (0% CPU when idle, 0 React renders/frame)
   const startAnimLoop = useCallback(() => {
     if (rafRef.current !== null) return;
     lastAnimTsRef.current = performance.now();
+    setWheelSpinning(true);
 
     const tick = (now: number) => {
       const dt = Math.min(
-        0.05,
+        0.04,
         Math.max(0.001, (now - lastAnimTsRef.current) / 1000)
       );
       lastAnimTsRef.current = now;
@@ -341,46 +723,45 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
       if (Math.abs(velRef.current) > 0.8) {
         rotRef.current += velRef.current * dt;
         // Silky low-friction glide across fighters before snapping cleanly to center
-        velRef.current *= Math.pow(0.085, dt);
-        if (Math.abs(velRef.current) <= 20) {
+        velRef.current *= Math.pow(0.07, dt);
+        if (Math.abs(velRef.current) <= 22) {
           velRef.current = 0;
           const step = stepDegRef.current;
           const snappedRot = Math.round(rotRef.current / step) * step;
           targetRotRef.current = snappedRot;
           commitCenteredFighter(getIndexForRotation(snappedRot));
-          setIsSpinning(false);
         }
-        setRotationDeg(rotRef.current);
+        applyRotationToDom(rotRef.current);
         rafRef.current = requestAnimationFrame(tick);
         return;
       }
 
       const diff = targetRotRef.current - rotRef.current;
-      if (Math.abs(diff) > 0.05) {
+      if (Math.abs(diff) > 0.04) {
         if (prefersReducedMotion()) {
           rotRef.current = targetRotRef.current;
-          setRotationDeg(rotRef.current);
-          setIsSpinning(false);
+          applyRotationToDom(rotRef.current);
+          setWheelSpinning(false);
           rafRef.current = null;
           return;
         }
-        const lerp = 1 - Math.exp(-13 * dt);
+        const lerp = 1 - Math.exp(-14 * dt);
         rotRef.current += diff * lerp;
-        setRotationDeg(rotRef.current);
+        applyRotationToDom(rotRef.current);
         rafRef.current = requestAnimationFrame(tick);
         return;
       }
 
       if (rotRef.current !== targetRotRef.current) {
         rotRef.current = targetRotRef.current;
-        setRotationDeg(rotRef.current);
+        applyRotationToDom(rotRef.current);
       }
-      setIsSpinning(false);
+      setWheelSpinning(false);
       rafRef.current = null;
     };
 
     rafRef.current = requestAnimationFrame(tick);
-  }, [commitCenteredFighter, getIndexForRotation]);
+  }, [applyRotationToDom, commitCenteredFighter, getIndexForRotation, setWheelSpinning]);
 
   const animateToIndex = useCallback(
     (idx: number) => {
@@ -393,15 +774,15 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
       commitCenteredFighter(idx);
       if (prefersReducedMotion()) {
         rotRef.current = nextTarget;
-        setRotationDeg(nextTarget);
-        setIsSpinning(false);
+        applyRotationToDom(nextTarget);
+        setWheelSpinning(false);
         return;
       }
-      if (Math.abs(delta) > 0.05) {
+      if (Math.abs(delta) > 0.04) {
         startAnimLoop();
       }
     },
-    [commitCenteredFighter, startAnimLoop]
+    [applyRotationToDom, commitCenteredFighter, setWheelSpinning, startAnimLoop]
   );
 
   // Re-sync wheel rotation ONLY when filter changes or parent selects an opponent externally
@@ -420,18 +801,102 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
     const idx = items.findIndex((e) => e.spec.palette === selectedPalette);
     const targetIdx = idx >= 0 ? idx : 0;
     const expectedRot = -targetIdx * stepDeg;
+    if (itemsChanged) {
+      velRef.current = 0;
+      rotRef.current = expectedRot;
+      targetRotRef.current = expectedRot;
+      applyRotationToDom(expectedRot, true);
+      setWheelSpinning(false);
+      return;
+    }
     const delta = shortestDelta(rotRef.current, expectedRot);
     if (!draggingRef.current && Math.abs(delta) > 0.5) {
       velRef.current = 0;
       targetRotRef.current = rotRef.current + delta;
       if (prefersReducedMotion()) {
-        rotRef.current = targetRotRef.current;
-        setRotationDeg(rotRef.current);
+        rotRef.current = expectedRot;
+        targetRotRef.current = expectedRot;
+        applyRotationToDom(expectedRot, true);
+        setWheelSpinning(false);
       } else {
         startAnimLoop();
       }
     }
-  }, [selectedPalette, items, stepDeg, startAnimLoop]);
+  }, [
+    selectedPalette,
+    items,
+    stepDeg,
+    applyRotationToDom,
+    setWheelSpinning,
+    startAnimLoop,
+  ]);
+
+  // Native non-passive wheel listener for liquid-smooth Chromebook trackpad & mouse-wheel spinning
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+
+    const onNativeWheel = (e: WheelEvent) => {
+      if (draggingRef.current) return;
+      const rawPrimary =
+        Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (Math.abs(rawPrimary) < 0.5) return;
+
+      e.preventDefault();
+
+      // Normalize line/page wheel deltas to pixels
+      let deltaPx = rawPrimary;
+      if (e.deltaMode === 1) deltaPx *= 32;
+      else if (e.deltaMode === 2) deltaPx *= 240;
+
+      // Clamp extreme single-tick spikes so notched mice glide cleanly
+      const clampedPx = Math.max(-135, Math.min(135, deltaPx));
+      const step = stepDegRef.current;
+
+      // Stop any running settle animation and rotate continuously with wheel input
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+      velRef.current = 0;
+      setWheelSpinning(true);
+
+      // ~95px of scroll equals 1 fighter slot (works seamlessly for both trackpad gestures and mouse notches)
+      rotRef.current -= (clampedPx / 95) * step;
+      targetRotRef.current = rotRef.current;
+
+      if (inputFlushRafRef.current === null) {
+        inputFlushRafRef.current = requestAnimationFrame(() => {
+          inputFlushRafRef.current = null;
+          applyRotationToDom(rotRef.current);
+        });
+      }
+
+      if (wheelSnapTimerRef.current !== null) {
+        window.clearTimeout(wheelSnapTimerRef.current);
+      }
+      wheelSnapTimerRef.current = window.setTimeout(() => {
+        wheelSnapTimerRef.current = null;
+        if (draggingRef.current) return;
+        const s = stepDegRef.current;
+        const snappedRot = Math.round(rotRef.current / s) * s;
+        targetRotRef.current = snappedRot;
+        commitCenteredFighter(getIndexForRotation(snappedRot));
+        startAnimLoop();
+      }, 110);
+    };
+
+    el.addEventListener('wheel', onNativeWheel, { passive: false });
+    return () => {
+      el.removeEventListener('wheel', onNativeWheel);
+    };
+  }, [
+    applyRotationToDom,
+    commitCenteredFighter,
+    getIndexForRotation,
+    setWheelSpinning,
+    startAnimLoop,
+  ]);
 
   useEffect(() => {
     return () => {
@@ -455,15 +920,16 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
       commitCenteredFighter(nextIdx);
       if (prefersReducedMotion()) {
         rotRef.current = nextTarget;
-        setRotationDeg(nextTarget);
+        applyRotationToDom(nextTarget);
+        setWheelSpinning(false);
         return;
       }
       startAnimLoop();
     },
-    [commitCenteredFighter, startAnimLoop]
+    [applyRotationToDom, commitCenteredFighter, setWheelSpinning, startAnimLoop]
   );
 
-  // Pointer drag / touch swipe handlers — matched to Story Mode's effortless finger spin
+  // Pointer drag / touch swipe handlers — direct 60fps imperative GPU spin
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('button[data-wheel-control="true"]')) {
       return;
@@ -485,8 +951,10 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
     if (!dragMovedRef.current) {
       if (Math.abs(totalDx) <= 5) return;
       dragMovedRef.current = true;
-      setIsDragging(true);
-      setIsSpinning(true);
+      setWheelSpinning(true);
+      if (stageRef.current) {
+        stageRef.current.style.cursor = 'grabbing';
+      }
       try {
         e.currentTarget.setPointerCapture(e.pointerId);
         pointerCapturedIdRef.current = e.pointerId;
@@ -500,10 +968,9 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
     if (dx === 0) return;
 
     const now = performance.now();
-    // Scale sensitivity to viewport width & visualSpreadGain so swiping across the road feels 1:1 like Story Mode
-    const visualDegPerPx =
-      132 / Math.max(260, Math.min(680, stageWidthRef.current));
-    const degPerPx = visualDegPerPx / visualSpreadGainRef.current;
+    const g = geomRef.current;
+    const visualDegPerPx = 136 / Math.max(260, Math.min(680, g.W));
+    const degPerPx = visualDegPerPx / g.visualSpreadGain;
     const dDeg = dx * degPerPx;
 
     rotRef.current += dDeg;
@@ -516,11 +983,11 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
       samples.shift();
     }
 
-    // Batch visual commits to at most once per animation frame (prevents 120Hz/240Hz touch event flooding)
-    if (dragFlushRafRef.current === null) {
-      dragFlushRafRef.current = requestAnimationFrame(() => {
-        dragFlushRafRef.current = null;
-        setRotationDeg(rotRef.current);
+    // Batch DOM transform updates to at most once per animation frame (zero React re-renders!)
+    if (inputFlushRafRef.current === null) {
+      inputFlushRafRef.current = requestAnimationFrame(() => {
+        inputFlushRafRef.current = null;
+        applyRotationToDom(rotRef.current);
       });
     }
   };
@@ -528,12 +995,14 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
   const endDrag = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!draggingRef.current) return;
     draggingRef.current = false;
-    setIsDragging(false);
+    if (stageRef.current) {
+      stageRef.current.style.cursor = '';
+    }
 
-    if (dragFlushRafRef.current !== null) {
-      cancelAnimationFrame(dragFlushRafRef.current);
-      dragFlushRafRef.current = null;
-      setRotationDeg(rotRef.current);
+    if (inputFlushRafRef.current !== null) {
+      cancelAnimationFrame(inputFlushRafRef.current);
+      inputFlushRafRef.current = null;
+      applyRotationToDom(rotRef.current);
     }
 
     if (pointerCapturedIdRef.current !== null) {
@@ -546,17 +1015,17 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
     }
 
     if (!dragMovedRef.current) {
-      setIsSpinning(false);
+      setWheelSpinning(false);
       return;
     }
 
-    // Compute true flick velocity from rolling 110ms window so a tiny pause/jitter on finger lift never kills momentum
+    // Compute true flick velocity from rolling 110ms window so finger lift jitter never kills momentum
     const now = performance.now();
     const samples = samplesRef.current;
     let flickVel = 0;
     if (samples.length >= 2) {
       const newest = samples[samples.length - 1];
-      if (now - newest.t < 90) {
+      if (now - newest.t < 95) {
         const cutoff = now - 110;
         let oldest = samples[0];
         for (let i = 0; i < samples.length - 1; i++) {
@@ -568,45 +1037,24 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
         const spanSec = (newest.t - oldest.t) / 1000;
         if (spanSec >= 0.008) {
           flickVel = Math.max(
-            -460,
-            Math.min(460, (newest.angle - oldest.angle) / spanSec)
+            -480,
+            Math.min(480, (newest.angle - oldest.angle) / spanSec)
           );
         }
       }
     }
     samplesRef.current = [];
 
-    if (Math.abs(flickVel) >= 28) {
+    if (Math.abs(flickVel) >= 26) {
       velRef.current = flickVel;
-      setIsSpinning(true);
     } else {
       velRef.current = 0;
       const step = stepDegRef.current;
       const snappedRot = Math.round(rotRef.current / step) * step;
       targetRotRef.current = snappedRot;
       commitCenteredFighter(getIndexForRotation(snappedRot));
-      setIsSpinning(false);
     }
     startAnimLoop();
-  };
-
-  // Mouse wheel / trackpad scroll spins smoothly step-by-step just like Story Mode
-  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    const primary =
-      Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-    if (Math.abs(primary) < 2) return;
-    e.preventDefault();
-    wheelAccumRef.current += primary;
-    const now = performance.now();
-    if (
-      Math.abs(wheelAccumRef.current) >= 32 &&
-      now - lastWheelSnapRef.current > 80
-    ) {
-      const dir = wheelAccumRef.current > 0 ? 1 : -1;
-      wheelAccumRef.current = 0;
-      lastWheelSnapRef.current = now;
-      stepWheel(dir);
-    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -617,7 +1065,7 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
       e.preventDefault();
       stepWheel(-1);
     } else if (e.key === 'Enter' || e.key === ' ') {
-      const entry = items[centeredIdx];
+      const entry = items[centeredIdxRef.current];
       if (
         entry &&
         !isFinalBossFighterLocked(
@@ -633,7 +1081,6 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
     }
   };
 
-  const centeredIdx = getIndexForRotation(rotationDeg);
   const focusedEntry = items[centeredIdx] ?? items[0];
   const focusedLocked = focusedEntry
     ? isFinalBossFighterLocked(
@@ -642,43 +1089,6 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
         unlockedSubBosses
       )
     : false;
-
-  // Curved Boxing-Ring Globe geometry
-  const W = stageSize.w;
-  const H = stageSize.h;
-  const globeRadius = fullScreen
-    ? Math.max(430, Math.min(820, W * 0.68))
-    : Math.max(
-        compact ? 240 : 350,
-        Math.min(compact ? 340 : 560, W * (compact ? 0.74 : 0.6))
-      );
-  const rimTopY = H * (compact ? 0.68 : fullScreen ? 0.72 : 0.68);
-  const globeCenterX = W / 2;
-  const globeCenterY = rimTopY + globeRadius;
-
-  // In fullScreen Versus Mode, scale the fighter big with clean sky headroom so the floating 3D BOX CITY logo shines right behind their head
-  const maxFullScreenH = Math.max(220, rimTopY - 64);
-  const maxFullScreenW = W * (W < 540 ? 0.9 : 0.56);
-  const baseFighterH = fullScreen
-    ? Math.max(
-        185,
-        Math.min(maxFullScreenH / 1.22, maxFullScreenW / 0.94, 510)
-      )
-    : Math.max(
-        compact ? 122 : 176,
-        Math.min(compact ? 158 : 220, H * (compact ? 0.52 : 0.49))
-      );
-
-  // Spread visual angular placement slightly wider when there are 15 fighters so neighbors never crowd the hero
-  const visualSpreadGain = count >= 12 ? 1.42 : count >= 8 ? 1.05 : 0.92;
-  // Lockstep rotation angle for both the street ring and city skyline ring so they spin 1:1 with the fighters
-  const wheelVisualAngle = rotationDeg * visualSpreadGain;
-  // globe_road_ring.png has its concrete curb at r = 540/600 (0.90) & inner road edge at 473.5/600 (0.7892)
-  const roadRingDiameter = (globeRadius / 0.9) * 2;
-  const roadInnerTopY = globeCenterY - globeRadius * (473.5 / 540);
-  // vs_city_skyline_ring.png has its sidewalk curb base at r = 574/700 (0.82) — seated 2px into the street curb for zero seam
-  const skylineRingDiameter = ((globeRadius - 2) / 0.82) * 2;
-
   const focusedAccent = focusedEntry?.accentColor ?? '#f59e0b';
 
   return (
@@ -692,6 +1102,7 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
       {/* Main Interactive Dark-Comic Rotating Fighter Wheel Stage */}
       <div
         ref={stageRef}
+        data-wheel-spinning="false"
         role="region"
         aria-roledescription="rotating fighter wheel"
         aria-label="Box City Versus Fighter Wheel — drag, scroll, or use left and right arrows to choose your opponent"
@@ -700,12 +1111,9 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
         onPointerMove={handlePointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
-        onWheel={handleWheel}
         onKeyDown={handleKeyDown}
         style={{ contain: 'layout style paint' }}
-        className={`relative w-full overflow-hidden bg-[#060914] touch-none focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
-          isDragging ? 'cursor-grabbing' : 'cursor-grab'
-        } ${
+        className={`relative w-full overflow-hidden bg-[#060914] touch-none cursor-grab focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
           fullScreen
             ? 'h-full min-h-[280px] rounded-none border-0'
             : compact
@@ -794,16 +1202,6 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
         {/* Floating 3D Styled "BOX CITY" Graphic-Art Wordmarks Orbiting & Rotating Behind Each Fighter */}
         <div className="absolute inset-0 pointer-events-none z-[8]">
           {items.map((entry, idx) => {
-            const rawAngle = normalizeAngle(idx * stepDeg + rotationDeg);
-            const visualAngle = rawAngle * visualSpreadGain;
-            const isVisible = Math.abs(visualAngle) <= 82;
-
-            const wmWidth = Math.round(
-              Math.max(
-                185,
-                Math.min(520, W * 0.88, baseFighterH * (fullScreen ? 1.54 : 1.42))
-              )
-            );
             const isCentered = idx === centeredIdx;
             const isLocked = isFinalBossFighterLocked(
               entry.spec.palette,
@@ -811,75 +1209,22 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
               unlockedSubBosses
             );
 
-            let style: React.CSSProperties;
-            if (!isVisible) {
-              style = {
-                position: 'absolute',
-                left: 0,
-                top: 0,
-                transform: 'translate3d(-9999px, -9999px, 0)',
-                visibility: 'hidden',
-                opacity: 0,
-              };
-            } else {
-              const rad = (visualAngle * Math.PI) / 180;
-              const norm = Math.min(1, Math.abs(visualAngle) / 72);
-              const focus = Math.pow(Math.max(0, Math.cos(rad * 1.15)), 2.0);
-              const fighterFisheye = fullScreen
-                ? 0.54 + 0.66 * focus
-                : 0.56 + 0.78 * focus;
-
-              const rWordmark =
-                globeRadius +
-                baseFighterH * fighterFisheye * (fullScreen ? 0.93 : 0.96);
-              const wx = globeCenterX + Math.sin(rad) * rWordmark;
-              const rawWy = globeCenterY - Math.cos(rad) * rWordmark;
-              const wmScale = 0.54 + 0.48 * focus;
-              const minSafeCenterY = Math.max(
-                58,
-                wmWidth * 0.56 * wmScale * 0.46 + 18
-              );
-              const wy = Math.max(minSafeCenterY, rawWy);
-
-              const wmOpacity = Math.max(
-                0.2,
-                (1 - norm * 0.68) * (0.68 + 0.32 * focus)
-              );
-              const wmTiltZ = visualAngle * 0.76;
-              const wmTurnY = -visualAngle * 0.5;
-              const wmPitchX = 5 * focus;
-
-              style = {
-                position: 'absolute',
-                left: 0,
-                top: 0,
-                transform: `translate3d(${wx.toFixed(1)}px, ${wy.toFixed(
-                  1
-                )}px, 0) translate3d(-50%, -50%, 0) perspective(950px) rotate(${wmTiltZ.toFixed(
-                  2
-                )}deg) rotateY(${wmTurnY.toFixed(2)}deg) rotateX(${wmPitchX.toFixed(
-                  2
-                )}deg) scale(${wmScale.toFixed(3)})`,
-                zIndex: Math.round(4 + focus * 10),
-                opacity: Number(wmOpacity.toFixed(3)),
-                visibility: 'visible',
-                willChange: 'transform, opacity',
-              };
-            }
-
             return (
               <div
                 key={`bc-bg-${entry.spec.palette}`}
-                style={style}
+                ref={(el) => {
+                  wordmarkRefs.current[idx] = el;
+                }}
+                style={ORBIT_WRAPPER_STYLE}
                 className="pointer-events-none"
               >
                 <VsBoxCityWordmark
                   palette={entry.spec.palette}
-                  focused={isCentered && !isSpinning}
+                  focused={isCentered}
                   locked={isLocked}
-                  widthPx={wmWidth}
+                  widthPx={geom.wmWidth}
                   floatDelaySec={-(idx * 0.75)}
-                  paused={isSpinning || !isVisible}
+                  paused={!isCentered}
                 />
               </div>
             );
@@ -889,10 +1234,6 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
         {/* Curved Rotating Dark-Comic Fighter Cutouts Standing Tall Behind the Solid City Skyline */}
         <div className="absolute inset-0 pointer-events-none z-[15]">
           {items.map((entry, idx) => {
-            const rawAngle = normalizeAngle(idx * stepDeg + rotationDeg);
-            const visualAngle = rawAngle * visualSpreadGain;
-            const isVisible = Math.abs(visualAngle) <= 84;
-
             const isCentered = idx === centeredIdx;
             const isLocked = isFinalBossFighterLocked(
               entry.spec.palette,
@@ -902,64 +1243,13 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
             const isDefeated = defeatedSet.has(entry.spec.palette);
             const imgFailed = Boolean(failedImages[entry.spec.palette]);
 
-            let style: React.CSSProperties;
-            if (!isVisible) {
-              style = {
-                position: 'absolute',
-                left: 0,
-                top: 0,
-                transform: 'translate3d(-9999px, -9999px, 0)',
-                visibility: 'hidden',
-                opacity: 0,
-                pointerEvents: 'none',
-              };
-            } else {
-              const rad = (visualAngle * Math.PI) / 180;
-              const norm = Math.min(1, Math.abs(visualAngle) / 70);
-              const focus = Math.pow(Math.max(0, Math.cos(rad * 1.15)), 2.2);
-
-              const fisheyeScale = fullScreen
-                ? 0.54 + 0.66 * focus
-                : 0.56 + 0.78 * focus;
-              const tuning = FIGHTER_SCALE_TUNING[entry.spec.palette] ?? {
-                scale: 1,
-                sinkPx: 20,
-              };
-              const totalScale = fisheyeScale * tuning.scale;
-
-              const sink = fullScreen
-                ? Math.min(8, tuning.sinkPx * 0.34) * (0.75 + 0.25 * focus)
-                : tuning.sinkPx * (0.72 + 0.28 * focus);
-              const rAnchor = globeRadius - sink;
-              const x = globeCenterX + Math.sin(rad) * rAnchor;
-              const y = globeCenterY - Math.cos(rad) * rAnchor;
-
-              const zIndex = Math.round(10 + focus * 18);
-              const opacity = Math.max(0.28, 1 - norm * 0.62);
-              const tiltDeg = visualAngle * 0.52;
-
-              style = {
-                position: 'absolute',
-                left: 0,
-                top: 0,
-                transform: `translate3d(${x.toFixed(1)}px, ${y.toFixed(
-                  1
-                )}px, 0) translate3d(-50%, -100%, 0) rotate(${tiltDeg.toFixed(
-                  2
-                )}deg) scale(${totalScale.toFixed(3)})`,
-                transformOrigin: '50% 100%',
-                zIndex,
-                opacity: Number(opacity.toFixed(3)),
-                visibility: 'visible',
-                willChange: 'transform, opacity',
-              };
-            }
-
             return (
               <div
                 key={entry.spec.palette}
-                style={style}
-                className={isVisible ? 'pointer-events-auto' : 'pointer-events-none'}
+                ref={(el) => {
+                  fighterRefs.current[idx] = el;
+                }}
+                style={FIGHTER_WRAPPER_STYLE}
               >
                 <button
                   type="button"
@@ -973,7 +1263,7 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
                   onClick={(e) => {
                     e.stopPropagation();
                     if (dragMovedRef.current) return;
-                    if (isCentered) {
+                    if (idx === centeredIdxRef.current) {
                       if (!isLocked) {
                         onSelectOpponent(entry.spec);
                         onFightOpponent?.(entry.spec);
@@ -988,11 +1278,11 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
                       : 'cursor-pointer'
                   }`}
                 >
-                  {/* Dramatic comic aura glow behind centered fighter (shown when settled for zero spin lag) */}
-                  {isCentered && !isSpinning ? (
+                  {/* Dramatic comic aura glow behind centered fighter (auto-hidden during spin via CSS) */}
+                  {isCentered ? (
                     <div
                       aria-hidden="true"
-                      className="absolute inset-x-2 bottom-3 top-4 rounded-full blur-2xl pointer-events-none"
+                      className="vs-wheel-aura absolute inset-x-2 bottom-3 top-4 rounded-full blur-2xl pointer-events-none transition-opacity duration-150"
                       style={{
                         background: isLocked
                           ? 'rgba(148,163,184,0.22)'
@@ -1015,25 +1305,27 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
                         }))
                       }
                       style={{
-                        height: `${baseFighterH}px`,
+                        height: `${geom.baseFighterH}px`,
                         width: 'auto',
                         maxWidth: `${
-                          baseFighterH *
+                          geom.baseFighterH *
                           (entry.spec.palette === 'twin_guard' ? 1.28 : 1.12)
                         }px`,
                         filter: isLocked
                           ? 'brightness(0.28) grayscale(0.95)'
-                          : !isSpinning && isCentered
+                          : isCentered
                           ? `drop-shadow(0 0 12px ${entry.accentColor}66)`
                           : 'none',
                       }}
-                      className="block object-contain object-bottom select-none pointer-events-none"
+                      className={`block object-contain object-bottom select-none pointer-events-none ${
+                        isCentered && !isLocked ? 'vs-wheel-glow' : ''
+                      }`}
                     />
                   ) : (
                     <div
                       style={{
-                        height: `${baseFighterH * 0.8}px`,
-                        width: `${baseFighterH * 0.58}px`,
+                        height: `${geom.baseFighterH * 0.8}px`,
+                        width: `${geom.baseFighterH * 0.58}px`,
                       }}
                       className="rounded-lg border border-slate-700 bg-slate-900/90 flex flex-col items-center justify-center p-2 text-center"
                     >
@@ -1066,25 +1358,20 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
 
         {/* Rotating Dark-Comic City Skyline Overlapping Solidly Along the Spinning Street */}
         <div
+          ref={skylineRingRef}
           aria-hidden="true"
           style={{
             left: 0,
             top: 0,
-            width: `${skylineRingDiameter.toFixed(1)}px`,
-            height: `${skylineRingDiameter.toFixed(1)}px`,
-            transform: `translate3d(${globeCenterX.toFixed(
-              1
-            )}px, ${globeCenterY.toFixed(
-              1
-            )}px, 0) translate3d(-50%, -50%, 0) rotate(${wheelVisualAngle.toFixed(
-              2
-            )}deg)`,
+            width: `${geom.skylineRingDiameter.toFixed(1)}px`,
+            height: `${geom.skylineRingDiameter.toFixed(1)}px`,
           }}
           className="absolute pointer-events-none z-[24] will-change-transform"
         >
           <img
-            src="/assets/versus/vs_city_skyline_ring.png?v=1"
+            src={SKYLINE_RING_URL}
             alt=""
+            decoding="async"
             draggable={false}
             referrerPolicy="no-referrer"
             className="w-full h-full block select-none pointer-events-none"
@@ -1094,16 +1381,6 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
         {/* Floating 3D Fighter Name Logos Hovering Over Each Fighter's Stomach in Their Matching Font & Style */}
         <div className="absolute inset-0 pointer-events-none z-[25]">
           {items.map((entry, idx) => {
-            const rawAngle = normalizeAngle(idx * stepDeg + rotationDeg);
-            const visualAngle = rawAngle * visualSpreadGain;
-            const isVisible = Math.abs(visualAngle) <= 78;
-
-            const nameWidth = Math.round(
-              Math.max(
-                150,
-                Math.min(410, W * 0.76, baseFighterH * (fullScreen ? 1.16 : 1.06))
-              )
-            );
             const isCentered = idx === centeredIdx;
             const isLocked = isFinalBossFighterLocked(
               entry.spec.palette,
@@ -1111,75 +1388,23 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
               unlockedSubBosses
             );
 
-            let style: React.CSSProperties;
-            if (!isVisible) {
-              style = {
-                position: 'absolute',
-                left: 0,
-                top: 0,
-                transform: 'translate3d(-9999px, -9999px, 0)',
-                visibility: 'hidden',
-                opacity: 0,
-              };
-            } else {
-              const rad = (visualAngle * Math.PI) / 180;
-              const norm = Math.min(1, Math.abs(visualAngle) / 70);
-              const focus = Math.pow(Math.max(0, Math.cos(rad * 1.15)), 2.2);
-              const fighterFisheye = fullScreen
-                ? 0.54 + 0.66 * focus
-                : 0.56 + 0.78 * focus;
-              const tuning = FIGHTER_SCALE_TUNING[entry.spec.palette] ?? {
-                scale: 1,
-                sinkPx: 20,
-              };
-              const sink = fullScreen
-                ? Math.min(8, tuning.sinkPx * 0.34) * (0.75 + 0.25 * focus)
-                : tuning.sinkPx * (0.72 + 0.28 * focus);
-
-              const rStomach =
-                globeRadius -
-                sink +
-                baseFighterH * fighterFisheye * tuning.scale * 0.5;
-              const nx = globeCenterX + Math.sin(rad) * rStomach;
-              const ny = globeCenterY - Math.cos(rad) * rStomach;
-
-              const nameScale = 0.46 + 0.56 * focus;
-              const nameOpacity = Math.max(0.22, 1 - norm * 0.72);
-              const nameTiltZ = visualAngle * 0.52;
-              const nameTurnY = -visualAngle * 0.42;
-
-              style = {
-                position: 'absolute',
-                left: 0,
-                top: 0,
-                transform: `translate3d(${nx.toFixed(1)}px, ${ny.toFixed(
-                  1
-                )}px, 0) translate3d(-50%, -50%, 0) perspective(900px) rotate(${nameTiltZ.toFixed(
-                  2
-                )}deg) rotateY(${nameTurnY.toFixed(2)}deg) scale(${nameScale.toFixed(
-                  3
-                )})`,
-                zIndex: Math.round(10 + focus * 18),
-                opacity: Number(nameOpacity.toFixed(3)),
-                visibility: 'visible',
-                willChange: 'transform, opacity',
-              };
-            }
-
             return (
               <div
                 key={`vs-name3d-${entry.spec.palette}`}
-                style={style}
+                ref={(el) => {
+                  nameRefs.current[idx] = el;
+                }}
+                style={ORBIT_WRAPPER_STYLE}
                 className="pointer-events-none"
               >
                 <VsFighterNameLogo
                   palette={entry.spec.palette}
                   name={entry.spec.name}
-                  focused={isCentered && !isSpinning}
+                  focused={isCentered}
                   locked={isLocked}
-                  widthPx={nameWidth}
+                  widthPx={geom.nameWidth}
                   floatDelaySec={-(idx * 0.75 + 1.4)}
-                  paused={isSpinning || !isVisible}
+                  paused={!isCentered}
                 />
               </div>
             );
@@ -1188,45 +1413,36 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
 
         {/* Rotating Dark-Comic Cracked Asphalt Street & Curb Sweeping Beneath the City Skyline */}
         <div
+          ref={roadRingRef}
           aria-hidden="true"
           style={{
             left: 0,
             top: 0,
-            width: `${roadRingDiameter.toFixed(1)}px`,
-            height: `${roadRingDiameter.toFixed(1)}px`,
-            transform: `translate3d(${globeCenterX.toFixed(
-              1
-            )}px, ${globeCenterY.toFixed(
-              1
-            )}px, 0) translate3d(-50%, -50%, 0) rotate(${wheelVisualAngle.toFixed(
-              2
-            )}deg)`,
+            width: `${geom.roadRingDiameter.toFixed(1)}px`,
+            height: `${geom.roadRingDiameter.toFixed(1)}px`,
           }}
           className="absolute pointer-events-none z-[26] will-change-transform"
         >
           <img
-            src="/assets/city/globe_road_ring.png?v=1"
+            src={ROAD_RING_URL}
             alt=""
+            decoding="async"
             draggable={false}
             referrerPolicy="no-referrer"
-            className="w-full h-full block select-none pointer-events-none drop-shadow-[0_-4px_14px_rgba(0,0,0,0.75)]"
+            className="w-full h-full block select-none pointer-events-none"
           />
         </div>
 
         {/* Bold 12 o'clock Golden Pointer Tick tucked cleanly along the inner street curb */}
         <div
           aria-hidden="true"
-          style={{ top: `${Math.round(roadInnerTopY) + 2}px` }}
+          style={{ top: `${Math.round(geom.roadInnerTopY) + 2}px` }}
           className="absolute left-1/2 -translate-x-1/2 z-[28] w-0 h-0 border-l-[7px] border-r-[7px] border-b-[9px] border-l-transparent border-r-transparent border-b-amber-400 drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)] pointer-events-none"
         />
 
         {/* Floating Small 3D Fighter Info (Home Arena, Lock/Unlock & Tagline) Orbiting Underneath the Spinning Road at the Bottom */}
         <div className="absolute inset-0 pointer-events-none z-[29]">
           {items.map((entry, idx) => {
-            const rawAngle = normalizeAngle(idx * stepDeg + rotationDeg);
-            const visualAngle = rawAngle * visualSpreadGain;
-            const inArc = Math.abs(visualAngle) <= 58;
-
             const isCentered = idx === centeredIdx;
             const isLocked = isFinalBossFighterLocked(
               entry.spec.palette,
@@ -1249,84 +1465,31 @@ export const VsFighterGlobeWheel: React.FC<VsFighterGlobeWheelProps> = ({
                 ? entry.spec.tagline
                 : undefined;
 
-            const underRoadTopY = roadInnerTopY + 11;
-            const underRoadSpace = Math.max(44, H - underRoadTopY - 4);
-            const underRoadCenterY = underRoadTopY + underRoadSpace * 0.5;
-            const rUnderRoad = Math.max(80, globeCenterY - underRoadCenterY);
-
             const aspectRatio = secondaryLine ? 116 / 560 : 64 / 560;
-            const maxWidthForSpace = (underRoadSpace * 0.96) / aspectRatio;
+            const maxWidthForSpace = (geom.underRoadSpace * 0.96) / aspectRatio;
             const infoWidth = Math.round(
-              Math.max(240, Math.min(600, W * 0.96, maxWidthForSpace))
+              Math.max(240, Math.min(600, geom.W * 0.96, maxWidthForSpace))
             );
-
-            let isVisible = false;
-            let style: React.CSSProperties;
-
-            if (inArc) {
-              const rad = (visualAngle * Math.PI) / 180;
-              const focus = Math.pow(Math.max(0, Math.cos(rad * 1.2)), 2.2);
-              const infoOpacity = Math.max(0, Math.pow(focus, 1.45));
-              if (infoOpacity >= 0.06) {
-                isVisible = true;
-                const infoScale = 0.64 + 0.36 * focus;
-                const ix = globeCenterX + Math.sin(rad) * rUnderRoad;
-                const iy = globeCenterY - Math.cos(rad) * rUnderRoad;
-                const infoTiltZ = visualAngle * 0.36;
-                const infoTurnY = -visualAngle * 0.32;
-                style = {
-                  position: 'absolute',
-                  left: 0,
-                  top: 0,
-                  transform: `translate3d(${ix.toFixed(1)}px, ${iy.toFixed(
-                    1
-                  )}px, 0) translate3d(-50%, -50%, 0) perspective(900px) rotate(${infoTiltZ.toFixed(
-                    2
-                  )}deg) rotateY(${infoTurnY.toFixed(2)}deg) scale(${infoScale.toFixed(
-                    3
-                  )})`,
-                  zIndex: Math.round(10 + focus * 18),
-                  opacity: Number(infoOpacity.toFixed(3)),
-                  visibility: 'visible',
-                  willChange: 'transform, opacity',
-                };
-              } else {
-                style = {
-                  position: 'absolute',
-                  left: 0,
-                  top: 0,
-                  transform: 'translate3d(-9999px, -9999px, 0)',
-                  visibility: 'hidden',
-                  opacity: 0,
-                };
-              }
-            } else {
-              style = {
-                position: 'absolute',
-                left: 0,
-                top: 0,
-                transform: 'translate3d(-9999px, -9999px, 0)',
-                visibility: 'hidden',
-                opacity: 0,
-              };
-            }
 
             return (
               <div
                 key={`vs-info3d-${entry.spec.palette}`}
-                style={style}
+                ref={(el) => {
+                  infoRefs.current[idx] = el;
+                }}
+                style={ORBIT_WRAPPER_STYLE}
                 className="pointer-events-none"
               >
                 <VsFighterInfoFloat
                   palette={entry.spec.palette}
                   primaryLine={primaryLine}
                   secondaryLine={secondaryLine}
-                  focused={isCentered && !isSpinning}
+                  focused={isCentered}
                   locked={isLocked}
                   defeated={isDefeated}
                   widthPx={infoWidth}
                   floatDelaySec={-(idx * 0.75 + 2.1)}
-                  paused={isSpinning || !isVisible}
+                  paused={!isCentered}
                 />
               </div>
             );

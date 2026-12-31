@@ -1,15 +1,15 @@
 // Box City PWA Service Worker — fast Cache-First media caching + offline shell support
-const SHELL_CACHE = 'box-city-shell-v4';
-const ASSET_CACHE = 'box-city-assets-v4';
+const SHELL_CACHE = 'box-city-shell-v5';
+const ASSET_CACHE = 'box-city-assets-v5';
 const ACTIVE_CACHES = new Set([SHELL_CACHE, ASSET_CACHE]);
 
 const SHELL_ASSETS = [
   '/',
-  '/manifest.webmanifest?v=4',
-  '/favicon.png?v=3',
-  '/apple-touch-icon.png?v=4',
-  '/pwa-192x192.png?v=4',
-  '/pwa-512x512.png?v=4',
+  '/manifest.webmanifest?v=5',
+  '/favicon.png?v=5',
+  '/apple-touch-icon.png?v=5',
+  '/pwa-192x192.png?v=5',
+  '/pwa-512x512.png?v=5',
   '/assets/aistudio/KIP_logo_locked_joystick_buttons_loop_21d7041f.gif',
 ];
 
@@ -21,6 +21,8 @@ function shouldBypassServiceWorker(url) {
   const p = url.pathname;
   return (
     p.startsWith('/api/') ||
+    p.startsWith('/downloads/') ||
+    p.startsWith('/itch-downloads/') ||
     p.startsWith('/__/') ||
     p.startsWith('/@') ||
     p.startsWith('/node_modules/') ||

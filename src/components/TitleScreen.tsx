@@ -205,6 +205,14 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedTikTok, setCopiedTikTok] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
+  const [itchDownloadPct, setItchDownloadPct] = useState<number | null>(null);
+  const [itchDownloadStage, setItchDownloadStage] = useState<string | null>(null);
+  const [itchDownloadError, setItchDownloadError] = useState<string | null>(null);
+  const [itchReadyDownload, setItchReadyDownload] = useState<{
+    url: string;
+    filename: string;
+    sizeMb: string;
+  } | null>(null);
   const [titleMusicMuted, setTitleMusicMuted] = useState<boolean>(() => {
     try {
       return window.localStorage.getItem('box_city_title_music_muted') === '1';
@@ -432,6 +440,95 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     vsConfig.playerPalette,
     vsConfig.opponentPalette,
   ]);
+
+  useEffect(() => {
+    const url = itchReadyDownload?.url;
+    return () => {
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [itchReadyDownload?.url]);
+
+  const handleDownloadItchZip = async () => {
+    if (itchDownloadPct !== null) return;
+    setItchDownloadError(null);
+    setItchDownloadStage('Building ZIP...');
+    setItchDownloadPct(1);
+    try {
+      const manifestRes = await fetch('/itch-downloads/itch-manifest.json', {
+        cache: 'no-store',
+      });
+      if (!manifestRes.ok) {
+        throw new Error('Could not load ZIP package manifest.');
+      }
+      const manifest = (await manifestRes.json()) as {
+        filename: string;
+        totalBytes: number;
+        parts: Array<{ url: string; bytes: number }>;
+      };
+      if (!manifest.parts || manifest.parts.length === 0) {
+        throw new Error('ZIP package has no parts.');
+      }
+      const chunks: ArrayBuffer[] = [];
+      let loadedBytes = 0;
+      setItchDownloadStage('Downloading...');
+      for (let i = 0; i < manifest.parts.length; i++) {
+        const part = manifest.parts[i];
+        let buf: ArrayBuffer | null = null;
+        let lastErr: unknown = null;
+        for (let attempt = 0; attempt < 3; attempt++) {
+          try {
+            const res = await fetch(part.url, { cache: 'no-store' });
+            if (!res.ok) {
+              throw new Error(`Chunk ${i + 1} returned ${res.status}`);
+            }
+            const ab = await res.arrayBuffer();
+            if (part.bytes > 0 && ab.byteLength !== part.bytes) {
+              throw new Error(`Chunk ${i + 1} truncated`);
+            }
+            buf = ab;
+            break;
+          } catch (err) {
+            lastErr = err;
+            await new Promise((r) => window.setTimeout(r, 400 * (attempt + 1)));
+          }
+        }
+        if (!buf) {
+          throw lastErr instanceof Error ? lastErr : new Error(`Chunk ${i + 1} failed`);
+        }
+        chunks.push(buf);
+        loadedBytes += buf.byteLength;
+        const pct = Math.min(
+          99,
+          Math.max(1, Math.round((loadedBytes / manifest.totalBytes) * 100))
+        );
+        setItchDownloadPct(pct);
+      }
+      const blob = new Blob(chunks, { type: 'application/zip' });
+      const blobUrl = URL.createObjectURL(blob);
+      const filename = manifest.filename || 'box-city-itch-html5.zip';
+      const sizeMb = (blob.size / (1024 * 1024)).toFixed(1);
+      setItchReadyDownload({ url: blobUrl, filename, sizeMb });
+      setItchDownloadPct(null);
+      setItchDownloadStage(null);
+      // Try automatic save immediately; the emerald Save button also stays visible
+      // in case the browser requires a fresh tap after the download completes.
+      try {
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = filename;
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      } catch {
+        // User can tap the green Save ZIP button directly
+      }
+    } catch {
+      setItchDownloadPct(null);
+      setItchDownloadStage(null);
+      setItchDownloadError('Download interrupted — tap again to retry.');
+    }
+  };
 
   const handleCopyPostLink = async () => {
     try {
@@ -1045,9 +1142,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-800">
               <div className="flex items-center gap-2">
                 <img
-                  src={appLogoUrl}
+                  src="/pwa-192x192.png?v=5"
                   alt="Box City"
-                  className="w-7 h-7 rounded object-cover"
+                  className="w-8 h-8 rounded-full object-cover"
                 />
                 <span className="font-pixel text-xs text-amber-400 tracking-wide">
                   MENU
@@ -1424,6 +1521,56 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   <QrCode className="w-4 h-4 text-amber-300 shrink-0" />
                   <span>Game QR Code</span>
                 </button>
+                {typeof window !== 'undefined' &&
+                (window.location.hostname.endsWith('.run.app') ||
+                  window.location.hostname === 'localhost') ? (
+                  <div className="space-y-1.5">
+                    {itchReadyDownload ? (
+                      <>
+                        <a
+                          href={itchReadyDownload.url}
+                          download={itchReadyDownload.filename}
+                          className="w-full min-h-[42px] px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-arcade text-sm font-bold flex items-center justify-between gap-2.5 transition-colors shadow-[0_0_14px_rgba(16,185,129,0.45)]"
+                        >
+                          <span className="flex items-center gap-2.5">
+                            <Download className="w-4 h-4 shrink-0" />
+                            <span>Save itch.io ZIP ({itchReadyDownload.sizeMb} MB)</span>
+                          </span>
+                          <Check className="w-4 h-4 shrink-0" />
+                        </a>
+                        <p className="px-1 font-arcade text-[11px] text-emerald-300/90 leading-snug">
+                          ZIP ready! If it didn&apos;t save automatically, tap the green button above.
+                        </p>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={itchDownloadPct !== null}
+                        onClick={() => void handleDownloadItchZip()}
+                        className="w-full min-h-[42px] px-3 rounded-lg bg-rose-600/90 hover:bg-rose-500 disabled:opacity-80 text-white font-arcade text-sm font-bold flex items-center justify-between gap-2.5 transition-colors cursor-pointer"
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <Download className="w-4 h-4 shrink-0" />
+                          <span>
+                            {itchDownloadPct === null
+                              ? 'Download itch.io ZIP'
+                              : `${itchDownloadStage || 'Preparing ZIP...'} ${itchDownloadPct}%`}
+                          </span>
+                        </span>
+                        {itchDownloadPct !== null ? (
+                          <span className="font-pixel text-[9px] tabular-nums">
+                            {itchDownloadPct}%
+                          </span>
+                        ) : null}
+                      </button>
+                    )}
+                    {itchDownloadError ? (
+                      <p className="px-1 font-arcade text-[11px] text-rose-300">
+                        {itchDownloadError}
+                      </p>
+                    ) : null}
+                  </div>
+                ) : null}
                 <button
                   type="button"
                   onClick={handleCopyPostLink}

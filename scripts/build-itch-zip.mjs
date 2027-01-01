@@ -111,6 +111,7 @@ for (const extra of [
 ]) {
   fs.rmSync(path.join(OUT_DIR, extra), { force: true });
 }
+fs.rmSync(path.join(OUT_DIR, 'src/assets/gamejolt'), { recursive: true, force: true });
 
 const leftoverRootAssets = allBundleText.match(/['"`\(]\/assets\//g) || [];
 const leftoverSw = allBundleText.match(/register\(['"`]\/sw\.js['"`]/g) || [];

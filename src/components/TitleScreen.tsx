@@ -215,6 +215,12 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     filename: string;
     sizeMb: string;
   } | null>(null);
+  const [storeImgStatus, setStoreImgStatus] = useState<string | null>(null);
+  const [storeImgReady, setStoreImgReady] = useState<{
+    url: string;
+    filename: string;
+    label: string;
+  } | null>(null);
   const [titleMusicMuted, setTitleMusicMuted] = useState<boolean>(() => {
     try {
       return window.localStorage.getItem('box_city_title_music_muted') === '1';
@@ -529,6 +535,58 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       setItchDownloadPct(null);
       setItchDownloadStage(null);
       setItchDownloadError('Download interrupted — tap again to retry.');
+    }
+  };
+
+  useEffect(() => {
+    const url = storeImgReady?.url;
+    return () => {
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [storeImgReady?.url]);
+
+  const handleDownloadStorePng = async (
+    assetPath: string,
+    filename: string,
+    label: string
+  ) => {
+    setStoreImgStatus(`Saving ${label}...`);
+    try {
+      const res = await fetch(`${assetPath}?t=${Date.now()}`, {
+        cache: 'no-store',
+      });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const ab = await res.arrayBuffer();
+      const bytes = new Uint8Array(ab);
+      // Verify real PNG magic header (89 50 4E 47) so we never save HTML by mistake
+      if (
+        bytes.length < 1024 ||
+        bytes[0] !== 0x89 ||
+        bytes[1] !== 0x50 ||
+        bytes[2] !== 0x4e ||
+        bytes[3] !== 0x47
+      ) {
+        throw new Error('Invalid PNG payload');
+      }
+      const blob = new Blob([ab], { type: 'image/png' });
+      const blobUrl = URL.createObjectURL(blob);
+      setStoreImgReady({ url: blobUrl, filename, label });
+      setStoreImgStatus(`${label} ready (${(blob.size / (1024 * 1024)).toFixed(1)} MB PNG)`);
+      try {
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = filename;
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      } catch {
+        // Fallback Save button below handles manual tap
+      }
+    } catch {
+      setStoreImgStatus(`Could not download ${label} — refresh preview & retry.`);
     }
   };
 
@@ -1569,6 +1627,54 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                     {itchDownloadError ? (
                       <p className="px-1 font-arcade text-[11px] text-rose-300">
                         {itchDownloadError}
+                      </p>
+                    ) : null}
+                    <div className="grid grid-cols-2 gap-1.5 pt-0.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void handleDownloadStorePng(
+                            '/src/assets/gamejolt/box-city-gamejolt-header-2000x500.png',
+                            'box-city-gamejolt-header-2000x500.png',
+                            'GJ Header 2000×500'
+                          )
+                        }
+                        className="min-h-[38px] px-2 rounded-lg bg-indigo-600/90 hover:bg-indigo-500 text-white font-arcade text-xs font-bold flex items-center justify-center gap-1.5 text-center transition-colors cursor-pointer"
+                      >
+                        <Download className="w-3.5 h-3.5 shrink-0" />
+                        <span>GJ Header PNG</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void handleDownloadStorePng(
+                            '/src/assets/gamejolt/box-city-cover-1280x720.png',
+                            'box-city-cover-1280x720.png',
+                            'Cover 1280×720'
+                          )
+                        }
+                        className="min-h-[38px] px-2 rounded-lg bg-sky-600/90 hover:bg-sky-500 text-white font-arcade text-xs font-bold flex items-center justify-center gap-1.5 text-center transition-colors cursor-pointer"
+                      >
+                        <Download className="w-3.5 h-3.5 shrink-0" />
+                        <span>1280×720 PNG</span>
+                      </button>
+                    </div>
+                    {storeImgReady ? (
+                      <a
+                        href={storeImgReady.url}
+                        download={storeImgReady.filename}
+                        className="w-full min-h-[36px] px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-arcade text-xs font-bold flex items-center justify-between gap-2 transition-colors"
+                      >
+                        <span className="flex items-center gap-1.5 truncate">
+                          <Download className="w-3.5 h-3.5 shrink-0" />
+                          <span className="truncate">Save {storeImgReady.label}</span>
+                        </span>
+                        <Check className="w-3.5 h-3.5 shrink-0" />
+                      </a>
+                    ) : null}
+                    {storeImgStatus ? (
+                      <p className="px-1 font-arcade text-[11px] text-sky-300/90 leading-snug">
+                        {storeImgStatus}
                       </p>
                     ) : null}
                   </div>

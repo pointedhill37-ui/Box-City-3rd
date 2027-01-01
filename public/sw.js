@@ -22,6 +22,7 @@ function shouldBypassServiceWorker(url) {
     p.startsWith('/api/') ||
     p.startsWith('/downloads/') ||
     p.startsWith('/itch-downloads/') ||
+    p.startsWith('/src/assets/gamejolt/') ||
     p.startsWith('/__/') ||
     p.startsWith('/@') ||
     p.startsWith('/node_modules/') ||
@@ -80,7 +81,13 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          if (res && res.status === 200 && res.type === 'basic') {
+          const contentType = res.headers.get('content-type') || '';
+          if (
+            res &&
+            res.status === 200 &&
+            res.type === 'basic' &&
+            contentType.includes('text/html')
+          ) {
             const copy = res.clone();
             caches
               .open(SHELL_CACHE)

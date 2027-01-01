@@ -100,6 +100,8 @@ for (const extra of [
   'robots.txt',
   'google219a1328175f4bf3.html',
   'box-city-cover-share.jpg',
+  'gamejolt-header.jpg',
+  'gamejolt-cover-1280x720.jpg',
   'og-logo.png',
   'app-logo.png',
   'gypsy-king-ko-combo-4frame-sheet.png',
